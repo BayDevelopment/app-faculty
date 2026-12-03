@@ -1,27 +1,27 @@
-import { Form, Head, setLayoutProps } from "@inertiajs/react";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
-import { useMemo, useState } from "react";
+import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { REGEXP_ONLY_DIGITS } from 'input-otp';
+import { useMemo, useState } from 'react';
 
-import InputError from "@/components/input-error";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
-} from "@/components/ui/input-otp";
-import { Spinner } from "@/components/ui/spinner";
-import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
-import { store } from "@/routes/two-factor/login";
+} from '@/components/ui/input-otp';
+import { Spinner } from '@/components/ui/spinner';
+import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
+import { store } from '@/routes/two-factor/login';
 
 /** Gaya kolom isian, mengikuti halaman login/reset password. */
 const fieldClass =
-    "h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100";
+    'h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100';
 
 export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
 
-    const [code, setCode] = useState<string>("");
+    const [code, setCode] = useState<string>('');
 
     const authConfigContent = useMemo<{
         title: string;
@@ -30,18 +30,18 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: "Recovery code",
+                title: 'Recovery code',
                 description:
-                    "Konfirmasi akses ke akun Anda dengan memasukkan salah satu kode pemulihan darurat.",
-                toggleText: "login menggunakan kode autentikasi",
+                    'Konfirmasi akses ke akun Anda dengan memasukkan salah satu kode pemulihan darurat.',
+                toggleText: 'login menggunakan kode autentikasi',
             };
         }
 
         return {
-            title: "Kode autentikasi",
+            title: 'Kode autentikasi',
             description:
-                "Masukkan kode autentikasi yang diberikan oleh aplikasi autentikator Anda.",
-            toggleText: "login menggunakan recovery code",
+                'Masukkan kode autentikasi yang diberikan oleh aplikasi autentikator Anda.',
+            toggleText: 'login menggunakan recovery code',
         };
     }, [showRecoveryInput]);
 
@@ -53,7 +53,7 @@ export default function TwoFactorChallenge() {
     const toggleRecoveryMode = (clearErrors: () => void): void => {
         setShowRecoveryInput(!showRecoveryInput);
         clearErrors();
-        setCode("");
+        setCode('');
     };
 
     return (
@@ -94,7 +94,7 @@ export default function TwoFactorChallenge() {
                                 </div>
                             ) : (
                                 <div className="grid gap-3">
-                                    <label className="text-sm font-medium text-center text-slate-700">
+                                    <label className="text-center text-sm font-medium text-slate-700">
                                         Kode autentikasi
                                     </label>
 
@@ -136,8 +136,8 @@ export default function TwoFactorChallenge() {
                             >
                                 {processing && <Spinner />}
                                 {showRecoveryInput
-                                    ? "Verifikasi recovery code"
-                                    : "Verifikasi kode autentikasi"}
+                                    ? 'Verifikasi recovery code'
+                                    : 'Verifikasi kode autentikasi'}
                             </Button>
 
                             <div className="text-center text-sm text-slate-500">

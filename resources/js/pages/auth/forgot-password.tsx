@@ -1,18 +1,18 @@
-import { Form, Head } from "@inertiajs/react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import AuthSplitLayout from "@/layouts/auth-split-layout";
-import { login } from "@/routes";
-import { email } from "@/routes/password";
+import { Form, Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import AuthSplitLayout from '@/layouts/auth-split-layout';
+import { login } from '@/routes';
+import { email } from '@/routes/password';
 
 /** Gaya kolom isian, sama dengan halaman login. */
 const fieldClass =
-    "h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100";
+    'h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
@@ -67,7 +67,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Form>
 
                 <div className="text-center text-sm text-slate-500">
-                    Ingat kata sandi Anda?{" "}
+                    Ingat kata sandi Anda?{' '}
                     <TextLink
                         href={login()}
                         tabIndex={3}

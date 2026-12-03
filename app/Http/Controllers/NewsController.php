@@ -9,6 +9,17 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
+    /** Kolom yang dikirim untuk kartu berita (tanpa content) */
+    private const CARD_COLUMNS = [
+        'id',
+        'slug',
+        'title',
+        'excerpt',
+        'category',
+        'image',
+        'published_at',
+    ];
+
     /**
      * Menampilkan semua berita
      */
@@ -17,36 +28,28 @@ class NewsController extends Controller
         $search = $request->string('search')->trim()->toString();
         $category = $request->string('category')->trim()->toString();
 
-        $news = News::query()
-            ->where('is_published', true)
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now()->toDateString())
-
-            ->when($search, function ($query) use ($search) {
+        // scope published = is_published + tanggal <= hari ini + urut terbaru
+        $news = News::published()
+            ->select(self::CARD_COLUMNS)
+            ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%")
                         ->orWhere('excerpt', 'like', "%{$search}%")
                         ->orWhere('category', 'like', "%{$search}%");
                 });
             })
-
-            ->when($category && $category !== 'Semua', function ($query) use ($category) {
-                $query->where('category', $category);
-            })
-
-            ->latest('published_at')
+            ->when(
+                $category !== '' && $category !== 'Semua',
+                fn ($query) => $query->where('category', $category)
+            )
             ->paginate(6)
             ->withQueryString();
 
-        /*
-        |--------------------------------------------------------------------------
-        | Daftar kategori
-        |--------------------------------------------------------------------------
-        */
+        // Jangan pakai scope published di sini (ada latest() yang bentrok dengan distinct/orderBy)
         $categories = News::query()
             ->where('is_published', true)
             ->whereNotNull('published_at')
-            ->where('published_at', '<=', now()->toDateString())
+            ->whereDate('published_at', '<=', now())
             ->whereNotNull('category')
             ->distinct()
             ->orderBy('category')
@@ -58,7 +61,7 @@ class NewsController extends Controller
             'categories' => $categories,
             'filters' => [
                 'search' => $search,
-                'category' => $category ?: 'Semua',
+                'category' => $category !== '' ? $category : 'Semua',
             ],
         ]);
     }
@@ -69,31 +72,21 @@ class NewsController extends Controller
     public function show(News $news): Response
     {
         abort_unless(
-            $news->is_published &&
-                $news->published_at &&
-                $news->published_at <= now()->toDateString(),
+            $news->is_published
+                && $news->published_at
+                && $news->published_at->lte(now()),
             404
         );
 
         return Inertia::render('detail-berita', [
             'news' => $news,
 
-            'related' => News::query()
-                ->where('is_published', true)
-                ->whereNotNull('published_at')
-                ->where('published_at', '<=', now()->toDateString())
+            'related' => News::published()
                 ->whereKeyNot($news->id)
-                ->latest('published_at')
-                ->take(3)
-                ->get([
-                    'id',
-                    'slug',
-                    'title',
-                    'excerpt',
-                    'category',
-                    'image',
-                    'published_at',
-                ]),
+                ->reorder()
+                ->inRandomOrder()
+                ->limit(3)
+                ->get(self::CARD_COLUMNS),
         ]);
     }
 }

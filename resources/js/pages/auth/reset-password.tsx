@@ -1,13 +1,13 @@
-import { Form, Head } from "@inertiajs/react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import AuthSplitLayout from "@/layouts/auth-split-layout";
-import { update } from "@/routes/password";
+import { Form, Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import AuthSplitLayout from '@/layouts/auth-split-layout';
+import { update } from '@/routes/password';
 
 type Props = {
     token: string;
@@ -17,11 +17,11 @@ type Props = {
 
 /** Gaya kolom isian, sama dengan halaman login. */
 const fieldClass =
-    "h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100";
+    'h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100';
 
 /** Kolom email hanya-baca: dibuat lebih redup supaya terlihat tidak bisa diubah. */
 const readOnlyClass =
-    "h-12 cursor-not-allowed rounded-xl border-slate-200 bg-slate-100 text-base text-slate-500 focus-visible:ring-0";
+    'h-12 cursor-not-allowed rounded-xl border-slate-200 bg-slate-100 text-base text-slate-500 focus-visible:ring-0';
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     return (
@@ -31,7 +31,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
             <Form
                 {...update.form()}
                 transform={(data) => ({ ...data, token, email })}
-                resetOnSuccess={["password", "password_confirmation"]}
+                resetOnSuccess={['password', 'password_confirmation']}
             >
                 {({ processing, errors }) => (
                     <div className="grid gap-5">

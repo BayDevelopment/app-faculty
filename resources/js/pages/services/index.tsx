@@ -20,6 +20,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Swal from "sweetalert2";
 import Blob from "@/components/blob";
 import Reveal from "@/components/reveal";
+import RichTextEditor from "@/components/RichTextEditor";
 import {
     Dialog,
     DialogContent,
@@ -125,6 +126,45 @@ const esc = (v: string) =>
                 "'": "&#39;",
             })[c] as string,
     );
+
+/** Deskripsi lama berupa teks biasa diubah jadi paragraf, supaya baris barunya tidak hilang. */
+const toHtml = (v: string | null) =>
+    !v || v.trimStart().startsWith("<")
+        ? (v ?? "")
+        : v
+              .split(/\n+/)
+              .map((line) => `<p>${esc(line)}</p>`)
+              .join("");
+
+/** Ubah HTML jadi teks polos (untuk tabel), dengan spasi antar paragraf. */
+const plainText = (html: string) => {
+    const spaced = html.replace(/<\/(p|h[1-6]|li|div|blockquote)>/gi, "$& ");
+
+    if (typeof DOMParser === "undefined") {
+        return spaced
+            .replace(/<[^>]*>/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    const doc = new DOMParser().parseFromString(spaced, "text/html");
+
+    return (doc.body.textContent ?? "").replace(/\s+/g, " ").trim();
+};
+
+/** Gaya HTML dari editor untuk pratinjau, tanpa plugin typography. */
+const RICH_PREVIEW_CLASS = [
+    "text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300",
+    "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+    "[&_p]:my-1.5 [&_p:empty]:hidden",
+    "[&_h1]:my-1.5 [&_h1]:text-base [&_h1]:font-bold [&_h1]:text-indigo-950 dark:[&_h1]:text-white",
+    "[&_h2]:my-1.5 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-indigo-950 dark:[&_h2]:text-white",
+    "[&_h3]:my-1.5 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-indigo-950 dark:[&_h3]:text-white",
+    "[&_strong]:font-semibold",
+    "[&_ul]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5",
+    "[&_ol]:my-1.5 [&_ol]:list-decimal [&_ol]:pl-5",
+    "[&_a]:text-indigo-700 [&_a]:underline dark:[&_a]:text-indigo-300",
+].join(" ");
 
 const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
@@ -321,7 +361,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
         form.clearErrors();
         form.setData({
             title: s.title,
-            description: s.description,
+            description: toHtml(s.description),
             icon: s.icon,
             url: s.url ?? "",
             sort_order: String(s.sort_order),
@@ -424,13 +464,13 @@ export default function ServiceIndex({ services, filters, options }: Props) {
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
                 {/* dekorasi latar */}
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <Blob className="top-40 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <Blob className="top-[28rem] -right-24 h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-8">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <Blob className="-top-20 -right-16 h-72 w-72 bg-white/15" />
                         <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -439,7 +479,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                     <span className="h-2 w-2 rounded-full bg-teal-300" />
                                     {services.total} layanan terdaftar
                                 </p>
-                                <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                                <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                     Data Layanan
                                 </h1>
                                 <p className="mt-2 text-base leading-relaxed text-indigo-100">
@@ -462,7 +502,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
 
                 {/* ============ TABEL ============ */}
                 <Reveal delay={stagger(1)} className="relative">
-                    <section className={`${card} !p-0 overflow-hidden`}>
+                    <section className={`${card} overflow-hidden !p-0`}>
                         {/* toolbar */}
                         <form
                             onSubmit={submitSearch}
@@ -479,7 +519,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
 
                             <div className="flex flex-wrap gap-2">
                                 <div className="relative w-full sm:w-72">
-                                    <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                                    <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                                     <input
                                         value={search}
                                         onChange={(e) =>
@@ -507,7 +547,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                         {/* tabel */}
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+                                <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-white/[0.04] dark:text-slate-400">
                                     <tr>
                                         <th className="w-14 px-5 py-3">No</th>
                                         <th className="w-20 px-5 py-3">Ikon</th>
@@ -563,7 +603,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                                 <p
                                                     className={`${mutedCls} line-clamp-2 max-w-md`}
                                                 >
-                                                    {s.description}
+                                                    {plainText(s.description)}
                                                 </p>
                                             </td>
                                             <td className="px-5 py-4">
@@ -686,16 +726,17 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                             label="Deskripsi"
                             required
                             error={errors.description}
-                            hint={`${form.data.description.length}/255 karakter. Tampil di kartu layanan.`}
+                            hint="Tampil di kartu layanan. Gunakan format seperlunya, misalnya tebal, daftar, atau tautan."
                         >
-                            <textarea
-                                rows={3}
-                                maxLength={255}
-                                className={inputCls}
+                            <RichTextEditor
+                                key={editing?.id ?? "new"}
                                 value={form.data.description}
-                                placeholder="Jelaskan layanan ini dalam satu-dua kalimat..."
-                                onChange={(e) =>
-                                    form.setData("description", e.target.value)
+                                placeholder="Jelaskan layanan ini..."
+                                onChange={(html) =>
+                                    form.setData(
+                                        "description",
+                                        html === "<p></p>" ? "" : html,
+                                    )
                                 }
                             />
                         </Field>
@@ -720,7 +761,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                             onClick={() =>
                                                 form.setData("icon", key)
                                             }
-                                            className={`flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-semibold outline-none transition focus-visible:ring-4 focus-visible:ring-indigo-500/20 ${
+                                            className={`flex flex-col items-center gap-1.5 rounded-2xl border px-2 py-3 text-xs font-semibold transition outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/20 ${
                                                 selected
                                                     ? "border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-200"
                                                     : "border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
@@ -779,10 +820,19 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                     <p className="font-semibold text-indigo-950 dark:text-white">
                                         {form.data.title || "Judul layanan"}
                                     </p>
-                                    <p className={`${mutedCls} break-words`}>
-                                        {form.data.description ||
-                                            "Deskripsi layanan akan tampil di sini."}
-                                    </p>
+                                    {form.data.description ? (
+                                        <div
+                                            className={RICH_PREVIEW_CLASS}
+                                            dangerouslySetInnerHTML={{
+                                                __html: form.data.description,
+                                            }}
+                                        />
+                                    ) : (
+                                        <p className={mutedCls}>
+                                            Deskripsi layanan akan tampil di
+                                            sini.
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>

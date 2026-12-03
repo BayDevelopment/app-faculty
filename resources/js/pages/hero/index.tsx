@@ -1,5 +1,5 @@
 // resources/js/pages/hero/index.tsx
-import { Head, router, useForm, usePage } from "@inertiajs/react";
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import {
     ImageIcon,
     ImageOff,
@@ -7,24 +7,24 @@ import {
     Pencil,
     Plus,
     Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
     useEffect,
     useRef,
     useState,
     type FormEvent,
     type ReactNode,
-} from "react";
-import Swal from "sweetalert2";
-import Blob from "@/components/blob";
-import Reveal from "@/components/reveal";
+} from 'react';
+import Swal from 'sweetalert2';
+import Blob from '@/components/blob';
+import Reveal from '@/components/reveal';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
@@ -51,8 +51,8 @@ type PhotoForm = {
 
 const emptyForm: PhotoForm = {
     gambar: null,
-    alt: "",
-    posisi: "",
+    alt: '',
+    posisi: '',
     is_active: true,
 };
 
@@ -61,28 +61,28 @@ const emptyForm: PhotoForm = {
 /* ------------------------------------------------------------------ */
 
 const card =
-    "h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
-const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
-const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
-const bodyCls = "text-slate-600 dark:text-slate-300";
+    'h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
+const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
+const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
+const bodyCls = 'text-slate-600 dark:text-slate-300';
 
 const inputCls =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500";
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500';
 const btnPrimary =
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+    'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60';
 const btnGhost =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10";
+    'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10';
 
 const esc = (v: string) =>
     v.replace(
         /[&<>"']/g,
         (c) =>
             ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
             })[c] as string,
     );
 
@@ -90,22 +90,22 @@ const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 const swalDeleteClass = {
-    container: "backdrop-blur-sm!",
-    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
-    icon: "size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!",
-    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
+    container: 'backdrop-blur-sm!',
+    popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
+    icon: 'size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!',
+    title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
     htmlContainer:
-        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
-    actions: "w-full! gap-3!",
+        'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
+    actions: 'w-full! gap-3!',
     confirmButton:
-        "rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!",
+        'rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!',
     cancelButton:
-        "rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!",
+        'rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!',
 };
 
 const swalToastClass = {
-    popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
-    title: "text-sm! font-semibold!",
+    popup: 'rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!',
+    title: 'text-sm! font-semibold!',
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -118,7 +118,7 @@ function Field({
     label,
     error,
     required,
-    className = "",
+    className = '',
     children,
 }: {
     label: string;
@@ -208,13 +208,13 @@ export default function HeroPhotoIndex({ photos }: Props) {
 
         Swal.mixin({
             toast: true,
-            position: "top-end",
+            position: 'top-end',
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,
             customClass: swalToastClass,
         }).fire({
-            icon: flash?.success ? "success" : "error",
+            icon: flash?.success ? 'success' : 'error',
             title: message,
         });
     }, [flash?.success, flash?.error]);
@@ -222,7 +222,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
     /* ---------- Modal ---------- */
     const resetFile = () => {
         if (fileRef.current) {
-            fileRef.current.value = "";
+            fileRef.current.value = '';
         }
     };
 
@@ -240,7 +240,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
         form.clearErrors();
         form.setData({
             gambar: null,
-            alt: p.alt ?? "",
+            alt: p.alt ?? '',
             posisi: String(p.posisi),
             is_active: p.is_active,
         });
@@ -268,12 +268,12 @@ export default function HeroPhotoIndex({ photos }: Props) {
 
         if (editing) {
             // PHP tidak membaca multipart lewat PUT -> POST + _method spoofing
-            form.transform((data) => ({ ...data, _method: "put" }));
+            form.transform((data) => ({ ...data, _method: 'put' }));
             form.post(`/foto-beranda/${editing.id}`, options);
         } else {
             // saat tambah, urutan & status ditentukan server
             form.transform((data) => ({ gambar: data.gambar, alt: data.alt }));
-            form.post("/foto-beranda", options);
+            form.post('/foto-beranda', options);
         }
     };
 
@@ -288,17 +288,17 @@ export default function HeroPhotoIndex({ photos }: Props) {
     /* ---------- Hapus ---------- */
     const confirmDelete = (p: HeroPhoto) => {
         Swal.fire({
-            icon: "warning",
+            icon: 'warning',
             iconHtml: trashIcon,
-            title: "Hapus foto ini?",
+            title: 'Hapus foto ini?',
             html: `Foto <b class="text-indigo-950 dark:text-white">${esc(p.alt || `urutan ${p.posisi}`)}</b> akan dihapus permanen dan tidak dapat dikembalikan.`,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus",
-            cancelButtonText: "Batal",
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
             buttonsStyling: false,
-            backdrop: "rgba(30, 27, 75, 0.55)",
+            backdrop: 'rgba(30, 27, 75, 0.55)',
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
@@ -316,13 +316,13 @@ export default function HeroPhotoIndex({ photos }: Props) {
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
                 {/* dekorasi latar */}
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <Blob className="top-40 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <Blob className="top-[28rem] -right-24 h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-8">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <Blob className="-top-20 -right-16 h-72 w-72 bg-white/15" />
                         <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -332,7 +332,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                     {activeCount} dari {photos.length} foto
                                     aktif
                                 </p>
-                                <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                                <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                     Foto Beranda
                                 </h1>
                                 <p className="mt-2 text-base leading-relaxed text-indigo-100">
@@ -356,19 +356,19 @@ export default function HeroPhotoIndex({ photos }: Props) {
 
                 {/* ============ TABEL ============ */}
                 <Reveal delay={stagger(1)} className="relative">
-                    <section className={`${card} !p-0 overflow-hidden`}>
+                    <section className={`${card} overflow-hidden !p-0`}>
                         <div className="border-b border-slate-200 p-5 dark:border-white/10">
                             <h2 className={titleCls}>Daftar foto</h2>
                             <p className={mutedCls}>
                                 {photos.length > 0
                                     ? `${photos.length} foto, diurutkan berdasarkan urutan tampil`
-                                    : "Belum ada data"}
+                                    : 'Belum ada data'}
                             </p>
                         </div>
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+                                <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-white/[0.04] dark:text-slate-400">
                                     <tr>
                                         <th className="w-14 px-5 py-3">No</th>
                                         <th className="w-32 px-5 py-3">Foto</th>
@@ -419,23 +419,23 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                                 <Thumb
                                                     key={p.url}
                                                     src={p.url}
-                                                    alt={p.alt ?? ""}
+                                                    alt={p.alt ?? ''}
                                                 />
                                             </td>
                                             <td className="px-5 py-4">
                                                 <p
                                                     className={`font-semibold ${
                                                         p.alt
-                                                            ? "text-indigo-950 dark:text-white"
-                                                            : "italic text-slate-400"
+                                                            ? 'text-indigo-950 dark:text-white'
+                                                            : 'text-slate-400 italic'
                                                     }`}
                                                 >
                                                     {p.alt ||
-                                                        "Tanpa keterangan"}
+                                                        'Tanpa keterangan'}
                                                 </p>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                                <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-700 tabular-nums dark:bg-indigo-500/20 dark:text-indigo-300">
                                                     #{p.posisi}
                                                 </span>
                                             </td>
@@ -448,13 +448,13 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                                     }
                                                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                                                         p.is_active
-                                                            ? "bg-teal-100 text-teal-700 hover:bg-teal-200 dark:bg-teal-500/20 dark:text-teal-300 dark:hover:bg-teal-500/30"
-                                                            : "bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-400 dark:hover:bg-white/15"
+                                                            ? 'bg-teal-100 text-teal-700 hover:bg-teal-200 dark:bg-teal-500/20 dark:text-teal-300 dark:hover:bg-teal-500/30'
+                                                            : 'bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-400 dark:hover:bg-white/15'
                                                     }`}
                                                 >
                                                     {p.is_active
-                                                        ? "Aktif"
-                                                        : "Nonaktif"}
+                                                        ? 'Aktif'
+                                                        : 'Nonaktif'}
                                                 </button>
                                             </td>
                                             <td className="px-5 py-4">
@@ -498,12 +498,12 @@ export default function HeroPhotoIndex({ photos }: Props) {
                 >
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
-                            {editing ? "Edit Foto" : "Tambah Foto"}
+                            {editing ? 'Edit Foto' : 'Tambah Foto'}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
                             {editing
-                                ? "Ganti foto, keterangan, urutan, atau status lalu simpan."
-                                : "Unggah foto baru, otomatis ditaruh di urutan paling akhir."}
+                                ? 'Ganti foto, keterangan, urutan, atau status lalu simpan.'
+                                : 'Unggah foto baru, otomatis ditaruh di urutan paling akhir.'}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -520,7 +520,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                 className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 dark:file:bg-indigo-500/20 dark:file:text-indigo-300`}
                                 onChange={(e) => {
                                     const file = e.target.files?.[0] ?? null;
-                                    form.setData("gambar", file);
+                                    form.setData('gambar', file);
 
                                     if (file) {
                                         setPreview(URL.createObjectURL(file));
@@ -529,7 +529,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                             />
                             <p className={mutedCls}>
                                 JPG, PNG, atau WEBP. Maks 3 MB.
-                                {editing && " Kosongkan jika tidak diganti."}
+                                {editing && ' Kosongkan jika tidak diganti.'}
                             </p>
                             {preview && (
                                 <img
@@ -546,7 +546,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                 value={form.data.alt}
                                 placeholder="Contoh: Mahasiswa praktikum di laboratorium"
                                 onChange={(e) =>
-                                    form.setData("alt", e.target.value)
+                                    form.setData('alt', e.target.value)
                                 }
                             />
                             <p className={mutedCls}>
@@ -565,7 +565,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                         value={form.data.posisi}
                                         onChange={(e) =>
                                             form.setData(
-                                                "posisi",
+                                                'posisi',
                                                 e.target.value,
                                             )
                                         }
@@ -578,7 +578,7 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                             checked={form.data.is_active}
                                             onChange={(e) =>
                                                 form.setData(
-                                                    "is_active",
+                                                    'is_active',
                                                     e.target.checked,
                                                 )
                                             }
@@ -605,10 +605,10 @@ export default function HeroPhotoIndex({ photos }: Props) {
                                 className={btnPrimary}
                             >
                                 {form.processing
-                                    ? "Menyimpan..."
+                                    ? 'Menyimpan...'
                                     : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                      ? 'Simpan perubahan'
+                                      : 'Simpan'}
                             </button>
                         </div>
                     </form>
@@ -621,8 +621,8 @@ export default function HeroPhotoIndex({ photos }: Props) {
 HeroPhotoIndex.layout = {
     breadcrumbs: [
         {
-            title: "Foto Beranda",
-            href: "/foto-beranda",
+            title: 'Foto Beranda',
+            href: '/foto-beranda',
         },
     ],
 };

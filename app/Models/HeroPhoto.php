@@ -17,6 +17,6 @@ class HeroPhoto extends Model
     {
         return str_starts_with($this->gambar, 'http')
             ? $this->gambar
-            : asset('storage/' . $this->gambar);
+            : asset('storage/'.$this->gambar);
     }
 }

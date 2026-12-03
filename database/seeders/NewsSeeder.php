@@ -9,7 +9,7 @@ class NewsSeeder extends Seeder
 {
     public function run(): void
     {
-        $img = fn(string $id) => "https://images.unsplash.com/{$id}?auto=format&fit=crop&w=1200&q=80";
+        $img = fn (string $id) => "https://images.unsplash.com/{$id}?auto=format&fit=crop&w=1200&q=80";
 
         $photos = [
             $img('photo-1521737604893-d14cc237f11d'),

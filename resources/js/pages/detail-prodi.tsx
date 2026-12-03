@@ -23,7 +23,7 @@ import PublicLayout from "@/layouts/public-layout";
 /*  TYPES — sesuai kolom tabel `programs`                               */
 /* ------------------------------------------------------------------ */
 
-type Semester = { semester: number; courses: string[] };
+type Semester = { semester: string; courses: string[] };
 
 type ProgramDetail = {
     id: number;
@@ -68,6 +68,25 @@ type Props = {
 
 const formatNumber = (n: number) => n.toLocaleString("id-ID");
 
+/** Admin bisa mengisi "1" atau "Semester 1"; keduanya tampil "Semester 1". */
+const semesterLabel = (value: string) =>
+    /^\d+$/.test(String(value).trim()) ? `Semester ${value}` : value;
+
+/** Gaya HTML dari editor, tanpa plugin typography. */
+const RICH_TEXT_CLASS = [
+    "text-base leading-relaxed break-words text-slate-700",
+    "[&_p]:my-3 [&>*:first-child]:mt-0",
+    "[&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-indigo-950",
+    "[&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-indigo-950",
+    "[&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6",
+    "[&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6",
+    "[&_li]:my-1 [&_li>p]:my-0",
+    "[&_a]:text-indigo-700 [&_a]:underline",
+    "[&_blockquote]:border-l-4 [&_blockquote]:border-indigo-200 [&_blockquote]:pl-4",
+    "[&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-slate-100 [&_pre]:p-4",
+    "[&_hr]:my-6",
+].join(" ");
+
 function Heading({ title, text }: { title: string; text?: string }) {
     return (
         <Reveal className="mb-6">
@@ -76,6 +95,25 @@ function Heading({ title, text }: { title: string; text?: string }) {
             </h2>
             {text && <p className="mt-2 text-slate-600">{text}</p>}
         </Reveal>
+    );
+}
+
+/** HTML dari editor dirender sebagai HTML; data lama (teks biasa) tetap sebagai teks. */
+function Overview({ content }: { content: string }) {
+    if (!content.trimStart().startsWith("<")) {
+        return (
+            <p className="text-base leading-relaxed break-words whitespace-pre-line text-slate-700">
+                {content}
+            </p>
+        );
+    }
+
+    // Aman karena sudah dibersihkan Purifier di ProgramController
+    return (
+        <div
+            className={RICH_TEXT_CLASS}
+            dangerouslySetInnerHTML={{ __html: content }}
+        />
     );
 }
 
@@ -121,11 +159,11 @@ export default function DetailProdi({ program, related = [] }: Props) {
 
             {/* ============ HERO ============ */}
             <section className="relative overflow-hidden">
-                <Blob className="-left-32 -top-24 h-[26rem] w-[26rem] bg-gradient-to-br from-indigo-400/50 to-sky-300/40" />
-                <Blob className="right-[-8rem] top-10 h-[28rem] w-[28rem] bg-gradient-to-br from-teal-300/50 to-emerald-200/40" />
+                <Blob className="-top-24 -left-32 h-[26rem] w-[26rem] bg-gradient-to-br from-indigo-400/50 to-sky-300/40" />
+                <Blob className="top-10 right-[-8rem] h-[28rem] w-[28rem] bg-gradient-to-br from-teal-300/50 to-emerald-200/40" />
                 <Blob className="bottom-[-6rem] left-1/3 h-64 w-64 bg-gradient-to-br from-amber-200/60 to-orange-200/30" />
 
-                <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-28 pt-28 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pb-32 lg:pt-36">
+                <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-28 pb-28 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pt-36 lg:pb-32">
                     <div>
                         <Reveal>
                             <nav
@@ -165,7 +203,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
                         </Reveal>
 
                         <Reveal delay={200}>
-                            <h1 className="mt-5 break-words text-4xl font-extrabold leading-[1.15] tracking-tight text-indigo-950 sm:text-5xl">
+                            <h1 className="mt-5 text-4xl leading-[1.15] font-extrabold tracking-tight break-words text-indigo-950 sm:text-5xl">
                                 {program.name}
                             </h1>
                         </Reveal>
@@ -234,7 +272,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
                                     <f.icon className="h-5 w-5 sm:h-6 sm:w-6" />
                                 </span>
                                 <div className="min-w-0">
-                                    <p className="break-words text-base font-bold leading-tight text-indigo-950 sm:text-lg">
+                                    <p className="text-base leading-tight font-bold break-words text-indigo-950 sm:text-lg">
                                         {f.value}
                                     </p>
                                     <p className="text-sm text-slate-500">
@@ -255,9 +293,11 @@ export default function DetailProdi({ program, related = [] }: Props) {
                         <div>
                             <Heading title="Tentang program studi" />
                             <Reveal delay={80}>
-                                <p className="whitespace-pre-line text-base leading-relaxed text-slate-700">
-                                    {program.overview ?? program.description}
-                                </p>
+                                <Overview
+                                    content={
+                                        program.overview || program.description
+                                    }
+                                />
                             </Reveal>
                             {program.vision && (
                                 <Reveal delay={160} className="mt-8">
@@ -265,7 +305,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
                                         <h3 className="text-base font-bold text-indigo-100">
                                             Visi program studi
                                         </h3>
-                                        <p className="mt-2 text-lg font-medium leading-relaxed">
+                                        <p className="mt-2 text-lg leading-relaxed font-medium">
                                             {program.vision}
                                         </p>
                                     </div>
@@ -314,7 +354,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
                                     >
                                         {curriculum.map((s, i) => (
                                             <button
-                                                key={s.semester}
+                                                key={`${s.semester}-${i}`}
                                                 type="button"
                                                 role="tab"
                                                 aria-selected={
@@ -329,30 +369,32 @@ export default function DetailProdi({ program, related = [] }: Props) {
                                                         : "border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"
                                                 }`}
                                             >
-                                                Semester {s.semester}
+                                                {semesterLabel(s.semester)}
                                             </button>
                                         ))}
                                     </div>
 
                                     {semester && (
                                         <ul
-                                            key={semester.semester}
+                                            key={activeSemester}
                                             role="tabpanel"
                                             className="mt-4 grid gap-3 sm:grid-cols-2"
                                         >
-                                            {semester.courses.map((course) => (
-                                                <li
-                                                    key={course}
-                                                    className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
-                                                >
-                                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600">
-                                                        <BookOpen className="h-4 w-4" />
-                                                    </span>
-                                                    <span className="min-w-0 break-words font-medium text-slate-700">
-                                                        {course}
-                                                    </span>
-                                                </li>
-                                            ))}
+                                            {(semester.courses ?? []).map(
+                                                (course, i) => (
+                                                    <li
+                                                        key={`${course}-${i}`}
+                                                        className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
+                                                    >
+                                                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-600">
+                                                            <BookOpen className="h-4 w-4" />
+                                                        </span>
+                                                        <span className="min-w-0 font-medium break-words text-slate-700">
+                                                            {course}
+                                                        </span>
+                                                    </li>
+                                                ),
+                                            )}
                                         </ul>
                                     )}
                                 </Reveal>
@@ -430,7 +472,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
                                             </span>
                                         )}
                                         <div className="min-w-0">
-                                            <p className="break-words font-semibold text-slate-800">
+                                            <p className="font-semibold break-words text-slate-800">
                                                 {program.head_name}
                                             </p>
                                             {program.head_title && (
@@ -507,7 +549,7 @@ export default function DetailProdi({ program, related = [] }: Props) {
             {/* ============ PROGRAM STUDI LAIN ============ */}
             {related.length > 0 && (
                 <section className="relative overflow-hidden bg-white py-16 lg:py-24">
-                    <Blob className="-right-24 top-0 h-80 w-80 bg-gradient-to-br from-sky-200/60 to-indigo-200/40" />
+                    <Blob className="top-0 -right-24 h-80 w-80 bg-gradient-to-br from-sky-200/60 to-indigo-200/40" />
                     <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="flex flex-wrap items-end justify-between gap-4">
                             <Heading

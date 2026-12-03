@@ -1,11 +1,11 @@
-import { Form, Head } from "@inertiajs/react";
-import { Mail } from "lucide-react";
+import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 
-import TextLink from "@/components/text-link";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { logout } from "@/routes";
-import { send } from "@/routes/verification";
+import TextLink from '@/components/text-link';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { logout } from '@/routes';
+import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     return (
@@ -17,37 +17,37 @@ export default function VerifyEmail({ status }: { status?: string }) {
                     BACKGROUND BLOBS
                 ========================== */}
 
-                <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl" />
+                <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl" />
 
-                <div className="pointer-events-none absolute -right-32 -top-20 h-[420px] w-[420px] rounded-full bg-violet-200/45 blur-3xl" />
+                <div className="pointer-events-none absolute -top-20 -right-32 h-[420px] w-[420px] rounded-full bg-violet-200/45 blur-3xl" />
 
                 <div className="pointer-events-none absolute -bottom-40 -left-20 h-[400px] w-[400px] rounded-full bg-blue-200/40 blur-3xl" />
 
-                <div className="pointer-events-none absolute -bottom-32 -right-20 h-[380px] w-[380px] rounded-full bg-indigo-100/70 blur-3xl" />
+                <div className="pointer-events-none absolute -right-20 -bottom-32 h-[380px] w-[380px] rounded-full bg-indigo-100/70 blur-3xl" />
 
                 {/* =========================
                     DECORATIVE LINES
                 ========================== */}
 
-                <div className="pointer-events-none absolute left-0 top-[22%] h-px w-40 bg-gradient-to-r from-transparent via-indigo-300 to-transparent sm:w-64" />
+                <div className="pointer-events-none absolute top-[22%] left-0 h-px w-40 bg-gradient-to-r from-transparent via-indigo-300 to-transparent sm:w-64" />
 
-                <div className="pointer-events-none absolute right-0 top-[30%] h-px w-48 bg-gradient-to-l from-transparent via-violet-300 to-transparent sm:w-72" />
+                <div className="pointer-events-none absolute top-[30%] right-0 h-px w-48 bg-gradient-to-l from-transparent via-violet-300 to-transparent sm:w-72" />
 
                 <div className="pointer-events-none absolute bottom-[25%] left-0 h-px w-48 bg-gradient-to-r from-transparent via-blue-300 to-transparent sm:w-72" />
 
-                <div className="pointer-events-none absolute bottom-[18%] right-0 h-px w-40 bg-gradient-to-l from-transparent via-indigo-300 to-transparent sm:w-64" />
+                <div className="pointer-events-none absolute right-0 bottom-[18%] h-px w-40 bg-gradient-to-l from-transparent via-indigo-300 to-transparent sm:w-64" />
 
                 {/* =========================
                     DECORATIVE DOTS
                 ========================== */}
 
-                <span className="pointer-events-none absolute left-[8%] top-[20%] h-2 w-2 rounded-full bg-indigo-400/70" />
+                <span className="pointer-events-none absolute top-[20%] left-[8%] h-2 w-2 rounded-full bg-indigo-400/70" />
 
-                <span className="pointer-events-none absolute right-[12%] top-[24%] h-2.5 w-2.5 rounded-full bg-violet-400/60" />
+                <span className="pointer-events-none absolute top-[24%] right-[12%] h-2.5 w-2.5 rounded-full bg-violet-400/60" />
 
                 <span className="pointer-events-none absolute bottom-[22%] left-[13%] h-2.5 w-2.5 rounded-full bg-blue-400/60" />
 
-                <span className="pointer-events-none absolute bottom-[17%] right-[9%] h-2 w-2 rounded-full bg-indigo-400/60" />
+                <span className="pointer-events-none absolute right-[9%] bottom-[17%] h-2 w-2 rounded-full bg-indigo-400/60" />
 
                 {/* =========================
                     MAIN CONTENT
@@ -63,13 +63,13 @@ export default function VerifyEmail({ status }: { status?: string }) {
                                     strokeWidth={1.8}
                                 />
 
-                                <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-indigo-500 ring-4 ring-white" />
+                                <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-indigo-500 ring-4 ring-white" />
                             </div>
                         </div>
 
                         {/* Success Message */}
-                        {status === "verification-link-sent" && (
-                            <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-medium leading-relaxed text-emerald-700">
+                        {status === 'verification-link-sent' && (
+                            <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm leading-relaxed font-medium text-emerald-700">
                                 Tautan verifikasi baru telah dikirim ke alamat
                                 email Anda.
                             </div>
@@ -90,14 +90,14 @@ export default function VerifyEmail({ status }: { status?: string }) {
                                         {processing && <Spinner />}
 
                                         {!processing &&
-                                            "Kirim ulang email verifikasi"}
+                                            'Kirim ulang email verifikasi'}
                                     </Button>
 
                                     {/* Divider */}
                                     <div className="flex items-center gap-4">
                                         <div className="h-px flex-1 bg-slate-200" />
 
-                                        <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                                        <span className="text-xs font-medium tracking-wider text-slate-400 uppercase">
                                             atau
                                         </span>
 
@@ -129,7 +129,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
 }
 
 VerifyEmail.layout = {
-    title: "Verifikasi email",
+    title: 'Verifikasi email',
     description:
-        "Silakan verifikasi alamat email Anda dengan mengeklik tautan yang telah kami kirimkan ke email Anda.",
+        'Silakan verifikasi alamat email Anda dengan mengeklik tautan yang telah kami kirimkan ke email Anda.',
 };

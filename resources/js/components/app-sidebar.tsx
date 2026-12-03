@@ -1,5 +1,5 @@
 // resources/js/components/app-sidebar.tsx
-import { Link, usePage } from "@inertiajs/react";
+import { Link, usePage } from '@inertiajs/react';
 import {
     BarChart3,
     BookOpen,
@@ -12,11 +12,11 @@ import {
     MessageSquareQuote,
     Users,
     Wrench,
-} from "lucide-react";
+} from 'lucide-react';
 
-import AppLogo from "@/components/app-logo";
-import { NavFooter } from "@/components/nav-footer";
-import { NavUser } from "@/components/nav-user";
+import AppLogo from '@/components/app-logo';
+import { NavFooter } from '@/components/nav-footer';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -27,10 +27,10 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import { cn } from "@/lib/utils";
-import { dashboard } from "@/routes";
-import type { NavItem } from "@/types";
+} from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
+import { dashboard } from '@/routes';
+import type { NavItem } from '@/types';
 
 /* ------------------------------------------------------------------ */
 /*  MENU                                                                */
@@ -38,36 +38,36 @@ import type { NavItem } from "@/types";
 
 const mainNavItems: NavItem[] = [
     {
-        title: "Dashboard",
+        title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
     },
 ];
 
 const contentNavItems: NavItem[] = [
-    { title: "Fakultas", href: "/fakultas", icon: Building2 },
-    { title: "Foto Beranda", href: "/foto-beranda", icon: Images },
-    { title: "Program Studi", href: "/prodi", icon: GraduationCap },
-    { title: "Layanan", href: "/layanan", icon: Wrench },
-    { title: "Berita", href: "/kelola-berita", icon: FileText },
-    { title: "Testimonial", href: "/testimonial", icon: MessageSquareQuote },
-    { title: "Statistik", href: "/statistik", icon: BarChart3 },
+    { title: 'Fakultas', href: '/fakultas', icon: Building2 },
+    { title: 'Foto Beranda', href: '/foto-beranda', icon: Images },
+    { title: 'Program Studi', href: '/prodi', icon: GraduationCap },
+    { title: 'Layanan', href: '/layanan', icon: Wrench },
+    { title: 'Berita', href: '/kelola-berita', icon: FileText },
+    { title: 'Testimonial', href: '/testimonial', icon: MessageSquareQuote },
+    { title: 'Statistik', href: '/statistik', icon: BarChart3 },
 ];
 
 const managementNavItems: NavItem[] = [
-    { title: "Pengguna", href: "/users", icon: Users },
+    { title: 'Pengguna', href: '/users', icon: Users },
 ];
 
 /* ------------------------------------------------------------------ */
 /*  HELPER                                                              */
 /* ------------------------------------------------------------------ */
 
-const hrefOf = (href: NavItem["href"]) =>
-    typeof href === "string" ? href : href.url;
+const hrefOf = (href: NavItem['href']) =>
+    typeof href === 'string' ? href : href.url;
 
 /** Aktif jika URL sekarang sama dengan menu, atau berada di bawahnya (/fakultas/1). */
 const isActiveUrl = (current: string, href: string) => {
-    const path = current.split("?")[0];
+    const path = current.split('?')[0];
 
     return path === href || path.startsWith(`${href}/`);
 };
@@ -77,22 +77,22 @@ const isActiveUrl = (current: string, href: string) => {
 /* ------------------------------------------------------------------ */
 
 const navButton = cn(
-    "group/nav relative h-10 gap-3 rounded-xl px-3 text-[13.5px] font-medium",
-    "text-slate-600 transition-all duration-200 dark:text-slate-300",
+    'group/nav relative h-10 gap-3 rounded-xl px-3 text-[13.5px] font-medium',
+    'text-slate-600 transition-all duration-200 dark:text-slate-300',
     // hover: geser sedikit, latar indigo lembut
-    "hover:translate-x-1 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-sm",
-    "dark:hover:bg-white/10 dark:hover:text-white",
+    'hover:translate-x-1 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-sm',
+    'dark:hover:bg-white/10 dark:hover:text-white',
     // aktif: gradasi + glow
-    "data-[active=true]:bg-gradient-to-r data-[active=true]:from-indigo-700 data-[active=true]:to-indigo-500",
-    "data-[active=true]:font-semibold data-[active=true]:text-white",
-    "data-[active=true]:shadow-lg data-[active=true]:shadow-indigo-600/30",
-    "data-[active=true]:hover:translate-x-0 data-[active=true]:hover:text-white",
+    'data-[active=true]:bg-gradient-to-r data-[active=true]:from-indigo-700 data-[active=true]:to-indigo-500',
+    'data-[active=true]:font-semibold data-[active=true]:text-white',
+    'data-[active=true]:shadow-lg data-[active=true]:shadow-indigo-600/30',
+    'data-[active=true]:hover:translate-x-0 data-[active=true]:hover:text-white',
     // sidebar menciut jadi ikon: jangan geser
-    "group-data-[collapsible=icon]:hover:translate-x-0",
+    'group-data-[collapsible=icon]:hover:translate-x-0',
 );
 
 const groupLabel =
-    "px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500";
+    'px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500';
 
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN                                                            */
@@ -106,10 +106,10 @@ function ActiveDot({ active }: { active: boolean }) {
             )}
             <span
                 className={cn(
-                    "relative inline-flex size-2 rounded-full transition-all duration-200",
+                    'relative inline-flex size-2 rounded-full transition-all duration-200',
                     active
-                        ? "bg-teal-300 shadow-[0_0_10px_2px_rgba(94,234,212,0.85)]"
-                        : "scale-0 bg-indigo-400 group-hover/nav:scale-100",
+                        ? 'bg-teal-300 shadow-[0_0_10px_2px_rgba(94,234,212,0.85)]'
+                        : 'scale-0 bg-indigo-400 group-hover/nav:scale-100',
                 )}
             />
         </span>
@@ -141,7 +141,7 @@ function NavSection({ label, items }: { label?: string; items: NavItem[] }) {
                             >
                                 <Link href={item.href} prefetch>
                                     {item.icon && (
-                                        <item.icon className="size-4 transition-transform duration-200 group-hover/nav:-rotate-6 group-hover/nav:scale-110" />
+                                        <item.icon className="size-4 transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-6" />
                                     )}
                                     <span>{item.title}</span>
                                     <ActiveDot active={active} />
@@ -165,7 +165,7 @@ export function AppSidebar() {
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            className="rounded-xl transition hover:bg-indigo-50 group-data-[collapsible=icon]:p-0! dark:hover:bg-white/10"
+                            className="rounded-xl transition group-data-[collapsible=icon]:p-0! hover:bg-indigo-50 dark:hover:bg-white/10"
                         >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />

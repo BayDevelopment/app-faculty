@@ -12,7 +12,7 @@ class HeroPhotoController extends Controller
     public function index()
     {
         return Inertia::render('hero/index', [
-            'photos' => HeroPhoto::orderBy('posisi')->get()->map(fn($p) => [
+            'photos' => HeroPhoto::orderBy('posisi')->get()->map(fn ($p) => [
                 'id' => $p->id,
                 'posisi' => $p->posisi,
                 'url' => $p->url,
@@ -44,7 +44,7 @@ class HeroPhotoController extends Controller
         $data = $request->validate([
             'gambar' => ['nullable', 'image', 'max:3072'],
             'alt' => ['nullable', 'string', 'max:150'],
-            'posisi' => ['nullable', 'integer', 'min:1', 'unique:hero_photos,posisi,' . $heroPhoto->id],
+            'posisi' => ['nullable', 'integer', 'min:1', 'unique:hero_photos,posisi,'.$heroPhoto->id],
             'is_active' => ['nullable', 'boolean'],
         ]);
 

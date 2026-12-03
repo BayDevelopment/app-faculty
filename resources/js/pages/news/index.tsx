@@ -1,5 +1,5 @@
 // resources/js/pages/news/index.tsx
-import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     Eye,
     ImageIcon,
@@ -9,7 +9,7 @@ import {
     Plus,
     Search,
     Trash2,
-} from "lucide-react";
+} from 'lucide-react';
 import {
     useEffect,
     useRef,
@@ -17,24 +17,24 @@ import {
     type FormEvent,
     type ReactNode,
     type RefObject,
-} from "react";
-import Swal from "sweetalert2";
-import Blob from "@/components/blob";
-import Reveal from "@/components/reveal";
+} from 'react';
+import Swal from 'sweetalert2';
+import Blob from '@/components/blob';
+import Reveal from '@/components/reveal';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 /* ------------------------------------------------------------------ */
 /*  KONFIGURASI                                                         */
 /* ------------------------------------------------------------------ */
 
 /** Sesuai Route::resource('kelola-berita', ...) di routes/web.php. */
-const BASE_URL = "/kelola-berita";
+const BASE_URL = '/kelola-berita';
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
@@ -79,13 +79,13 @@ type NewsForm = {
 };
 
 const emptyForm: NewsForm = {
-    title: "",
-    slug: "",
-    excerpt: "",
-    content: "",
-    category: "",
+    title: '',
+    slug: '',
+    excerpt: '',
+    content: '',
+    category: '',
     image: null,
-    published_at: "",
+    published_at: '',
     is_published: true,
 };
 
@@ -93,28 +93,28 @@ const emptyForm: NewsForm = {
 /*  STATUS                                                              */
 /* ------------------------------------------------------------------ */
 
-type Status = "Terbit" | "Terjadwal" | "Draf";
+type Status = 'Terbit' | 'Terjadwal' | 'Draf';
 
 const today = () => {
     const d = new Date();
 
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
 /** Halaman publik hanya menampilkan berita yang terbit dan tanggalnya sudah tiba. */
 const statusOf = (n: News): Status => {
     if (!n.is_published || !n.published_at) {
-        return "Draf";
+        return 'Draf';
     }
 
-    return n.published_at > today() ? "Terjadwal" : "Terbit";
+    return n.published_at > today() ? 'Terjadwal' : 'Terbit';
 };
 
 const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
+    new Date(d).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
     });
 
 /* ------------------------------------------------------------------ */
@@ -123,29 +123,29 @@ const formatDate = (d: string) =>
 /* ------------------------------------------------------------------ */
 
 const card =
-    "h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
-const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
-const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
-const bodyCls = "text-slate-600 dark:text-slate-300";
+    'h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
+const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
+const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
+const bodyCls = 'text-slate-600 dark:text-slate-300';
 
 const inputCls =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500";
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500';
 const fileCls = `${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 dark:file:bg-indigo-500/20 dark:file:text-indigo-300`;
 const btnPrimary =
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+    'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60';
 const btnGhost =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10";
+    'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10';
 
 const esc = (v: string) =>
     v.replace(
         /[&<>"']/g,
         (c) =>
             ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
             })[c] as string,
     );
 
@@ -153,22 +153,22 @@ const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 const swalDeleteClass = {
-    container: "backdrop-blur-sm!",
-    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
-    icon: "size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!",
-    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
+    container: 'backdrop-blur-sm!',
+    popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
+    icon: 'size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!',
+    title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
     htmlContainer:
-        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
-    actions: "w-full! gap-3!",
+        'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
+    actions: 'w-full! gap-3!',
     confirmButton:
-        "rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!",
+        'rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!',
     cancelButton:
-        "rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!",
+        'rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!',
 };
 
 const swalToastClass = {
-    popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
-    title: "text-sm! font-semibold!",
+    popup: 'rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!',
+    title: 'text-sm! font-semibold!',
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -177,24 +177,24 @@ const stagger = (i: number, cols = 3) => (i % cols) * 110;
 /*  KOMPONEN KECIL                                                      */
 /* ------------------------------------------------------------------ */
 
-type PillColor = "indigo" | "teal" | "amber" | "slate";
+type PillColor = 'indigo' | 'teal' | 'amber' | 'slate';
 
 const pillMap: Record<PillColor, string> = {
-    indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
-    teal: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
-    amber: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
-    slate: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
+    indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+    teal: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
+    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+    slate: 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
 };
 
 const statusColor: Record<Status, PillColor> = {
-    Terbit: "teal",
-    Terjadwal: "amber",
-    Draf: "slate",
+    Terbit: 'teal',
+    Terjadwal: 'amber',
+    Draf: 'slate',
 };
 
 function Pill({
     children,
-    color = "indigo",
+    color = 'indigo',
 }: {
     children: ReactNode;
     color?: PillColor;
@@ -213,7 +213,7 @@ function Field({
     error,
     required,
     hint,
-    className = "",
+    className = '',
     children,
 }: {
     label: string;
@@ -242,7 +242,7 @@ function Field({
 
 function SectionLabel({ children }: { children: ReactNode }) {
     return (
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
             {children}
         </p>
     );
@@ -328,10 +328,10 @@ function Pagination({ links }: { links: PaginationLink[] }) {
         <nav className="flex flex-wrap items-center gap-1.5">
             {links.map((link, i) => {
                 const label = link.label
-                    .replace("&laquo; Previous", "Sebelumnya")
-                    .replace("Next &raquo;", "Berikutnya");
+                    .replace('&laquo; Previous', 'Sebelumnya')
+                    .replace('Next &raquo;', 'Berikutnya');
                 const base =
-                    "rounded-xl border px-3.5 py-2 text-sm font-semibold transition";
+                    'rounded-xl border px-3.5 py-2 text-sm font-semibold transition';
 
                 if (!link.url) {
                     return (
@@ -352,8 +352,8 @@ function Pagination({ links }: { links: PaginationLink[] }) {
                         preserveState
                         className={`${base} ${
                             link.active
-                                ? "border-indigo-700 bg-indigo-700 text-white"
-                                : "border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
+                                ? 'border-indigo-700 bg-indigo-700 text-white'
+                                : 'border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
                         }`}
                     >
                         {label}
@@ -376,7 +376,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<News | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    const [search, setSearch] = useState(filters.search ?? "");
+    const [search, setSearch] = useState(filters.search ?? '');
     const imageRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<NewsForm>(emptyForm);
@@ -392,13 +392,13 @@ export default function NewsIndex({ news, filters, options }: Props) {
 
         Swal.mixin({
             toast: true,
-            position: "top-end",
+            position: 'top-end',
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,
             customClass: swalToastClass,
         }).fire({
-            icon: flash?.success ? "success" : "error",
+            icon: flash?.success ? 'success' : 'error',
             title: message,
         });
     }, [flash?.success, flash?.error]);
@@ -406,7 +406,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
     /* ---------- Modal ---------- */
     const resetFile = () => {
         if (imageRef.current) {
-            imageRef.current.value = "";
+            imageRef.current.value = '';
         }
     };
 
@@ -427,9 +427,9 @@ export default function NewsIndex({ news, filters, options }: Props) {
             slug: n.slug,
             excerpt: n.excerpt,
             content: n.content,
-            category: n.category ?? "",
+            category: n.category ?? '',
             image: null,
-            published_at: n.published_at ?? "",
+            published_at: n.published_at ?? '',
             is_published: n.is_published,
         });
         resetFile();
@@ -456,21 +456,21 @@ export default function NewsIndex({ news, filters, options }: Props) {
                 closeModal();
 
                 Swal.fire({
-                    icon: "success",
-                    title: "Berhasil!",
+                    icon: 'success',
+                    title: 'Berhasil!',
                     text: editing
-                        ? "Berita berhasil diperbarui."
-                        : "Berita berhasil ditambahkan.",
-                    confirmButtonText: "OK",
+                        ? 'Berita berhasil diperbarui.'
+                        : 'Berita berhasil ditambahkan.',
+                    confirmButtonText: 'OK',
                     buttonsStyling: false,
                     customClass: {
-                        popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
-                        icon: "size-20!",
-                        title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
+                        popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
+                        icon: 'size-20!',
+                        title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
                         htmlContainer:
-                            "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
+                            'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
                         confirmButton:
-                            "rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!",
+                            'rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!',
                     },
                 });
             },
@@ -478,7 +478,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
 
         if (editing) {
             // File hanya bisa dikirim lewat POST, jadi PUT dipalsukan dengan _method.
-            form.transform((data) => ({ ...data, _method: "put" }));
+            form.transform((data) => ({ ...data, _method: 'put' }));
             form.post(`${BASE_URL}/${editing.id}`, opts);
         } else {
             form.transform((data) => data);
@@ -489,17 +489,17 @@ export default function NewsIndex({ news, filters, options }: Props) {
     /* ---------- Hapus ---------- */
     const confirmDelete = (n: News) => {
         Swal.fire({
-            icon: "warning",
+            icon: 'warning',
             iconHtml: trashIcon,
-            title: "Hapus berita ini?",
+            title: 'Hapus berita ini?',
             html: `Berita <b class="text-indigo-950 dark:text-white">${esc(n.title)}</b> akan dihapus permanen beserta gambarnya dan tidak dapat dikembalikan.`,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus",
-            cancelButtonText: "Batal",
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
             buttonsStyling: false,
-            backdrop: "rgba(30, 27, 75, 0.55)",
+            backdrop: 'rgba(30, 27, 75, 0.55)',
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
@@ -519,7 +519,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
     };
 
     const resetSearch = () => {
-        setSearch("");
+        setSearch('');
         router.get(BASE_URL, {}, { preserveState: true, replace: true });
     };
 
@@ -530,13 +530,13 @@ export default function NewsIndex({ news, filters, options }: Props) {
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
                 {/* dekorasi latar */}
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <Blob className="top-40 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <Blob className="top-[28rem] -right-24 h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-8">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <Blob className="-top-20 -right-16 h-72 w-72 bg-white/15" />
                         <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -545,7 +545,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                     <span className="h-2 w-2 rounded-full bg-teal-300" />
                                     {news.total} berita tercatat
                                 </p>
-                                <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                                <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                     Data Berita
                                 </h1>
                                 <p className="mt-2 text-base leading-relaxed text-indigo-100">
@@ -568,7 +568,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
 
                 {/* ============ TABEL ============ */}
                 <Reveal delay={stagger(1)} className="relative">
-                    <section className={`${card} !p-0 overflow-hidden`}>
+                    <section className={`${card} overflow-hidden !p-0`}>
                         {/* toolbar */}
                         <form
                             onSubmit={submitSearch}
@@ -579,13 +579,13 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 <p className={mutedCls}>
                                     {news.total > 0
                                         ? `Menampilkan ${news.from}–${news.to} dari ${news.total} data`
-                                        : "Belum ada data"}
+                                        : 'Belum ada data'}
                                 </p>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
                                 <div className="relative w-full sm:w-72">
-                                    <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                                    <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                                     <input
                                         value={search}
                                         onChange={(e) =>
@@ -613,7 +613,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                         {/* tabel */}
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+                                <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-white/[0.04] dark:text-slate-400">
                                     <tr>
                                         <th className="w-14 px-5 py-3">No</th>
                                         <th className="w-28 px-5 py-3">
@@ -640,8 +640,8 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                                     </span>
                                                     <p className={mutedCls}>
                                                         {filters.search
-                                                            ? "Data tidak ditemukan."
-                                                            : "Belum ada berita."}
+                                                            ? 'Data tidak ditemukan.'
+                                                            : 'Belum ada berita.'}
                                                     </p>
                                                 </div>
                                             </td>
@@ -689,13 +689,13 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                                     </p>
                                                 </td>
                                                 <td
-                                                    className={`whitespace-nowrap px-5 py-4 ${bodyCls}`}
+                                                    className={`px-5 py-4 whitespace-nowrap ${bodyCls}`}
                                                 >
                                                     {n.published_at
                                                         ? formatDate(
                                                               n.published_at,
                                                           )
-                                                        : "—"}
+                                                        : '—'}
                                                 </td>
                                                 <td className="px-5 py-4">
                                                     <Pill
@@ -709,7 +709,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                                 <td className="px-5 py-4">
                                                     <div className="flex justify-center gap-2">
                                                         {status ===
-                                                            "Terbit" && (
+                                                            'Terbit' && (
                                                             <a
                                                                 href={`/berita/${n.slug}`}
                                                                 target="_blank"
@@ -768,12 +768,12 @@ export default function NewsIndex({ news, filters, options }: Props) {
                 >
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
-                            {editing ? "Edit Berita" : "Tambah Berita"}
+                            {editing ? 'Edit Berita' : 'Tambah Berita'}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
                             {editing
-                                ? "Perbarui berita lalu simpan perubahan."
-                                : "Lengkapi data berita baru di bawah ini."}
+                                ? 'Perbarui berita lalu simpan perubahan.'
+                                : 'Lengkapi data berita baru di bawah ini.'}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -788,7 +788,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 maxLength={255}
                                 placeholder="Contoh: Mahasiswa Teknik Kimia mengikuti kunjungan industri"
                                 onChange={(e) =>
-                                    form.setData("title", e.target.value)
+                                    form.setData('title', e.target.value)
                                 }
                             />
                         </Field>
@@ -798,8 +798,8 @@ export default function NewsIndex({ news, filters, options }: Props) {
                             error={errors.slug}
                             hint={
                                 editing
-                                    ? "Ubah hanya jika perlu, karena akan mengubah URL berita."
-                                    : "Kosongkan untuk dibuat otomatis dari judul."
+                                    ? 'Ubah hanya jika perlu, karena akan mengubah URL berita.'
+                                    : 'Kosongkan untuk dibuat otomatis dari judul.'
                             }
                         >
                             <input
@@ -808,7 +808,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 maxLength={255}
                                 placeholder="kunjungan-industri-teknik-kimia"
                                 onChange={(e) =>
-                                    form.setData("slug", e.target.value)
+                                    form.setData('slug', e.target.value)
                                 }
                             />
                         </Field>
@@ -826,7 +826,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 value={form.data.excerpt}
                                 placeholder="Ringkasan satu-dua kalimat tentang berita ini..."
                                 onChange={(e) =>
-                                    form.setData("excerpt", e.target.value)
+                                    form.setData('excerpt', e.target.value)
                                 }
                             />
                         </Field>
@@ -843,7 +843,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 value={form.data.content}
                                 placeholder="Tulis isi berita di sini..."
                                 onChange={(e) =>
-                                    form.setData("content", e.target.value)
+                                    form.setData('content', e.target.value)
                                 }
                             />
                         </Field>
@@ -857,7 +857,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                             preview={preview}
                             error={errors.image}
                             onPick={(file) => {
-                                form.setData("image", file);
+                                form.setData('image', file);
 
                                 if (file) {
                                     setPreview(URL.createObjectURL(file));
@@ -879,7 +879,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 maxLength={100}
                                 placeholder="Contoh: Kegiatan"
                                 onChange={(e) =>
-                                    form.setData("category", e.target.value)
+                                    form.setData('category', e.target.value)
                                 }
                             />
                             <datalist id="news-categories">
@@ -902,7 +902,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 className={inputCls}
                                 value={form.data.published_at}
                                 onChange={(e) =>
-                                    form.setData("published_at", e.target.value)
+                                    form.setData('published_at', e.target.value)
                                 }
                             />
                         </Field>
@@ -914,7 +914,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 checked={form.data.is_published}
                                 onChange={(e) =>
                                     form.setData(
-                                        "is_published",
+                                        'is_published',
                                         e.target.checked,
                                     )
                                 }
@@ -950,10 +950,10 @@ export default function NewsIndex({ news, filters, options }: Props) {
                                 className={btnPrimary}
                             >
                                 {form.processing
-                                    ? "Menyimpan..."
+                                    ? 'Menyimpan...'
                                     : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                      ? 'Simpan perubahan'
+                                      : 'Simpan'}
                             </button>
                         </div>
                     </form>
@@ -966,7 +966,7 @@ export default function NewsIndex({ news, filters, options }: Props) {
 NewsIndex.layout = {
     breadcrumbs: [
         {
-            title: "Berita",
+            title: 'Berita',
             href: BASE_URL,
         },
     ],

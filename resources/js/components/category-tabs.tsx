@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type CategoryTabsProps = {
     items: string[];
@@ -28,12 +28,12 @@ export default function CategoryTabs({
         updateArrows();
 
         const el = scrollRef.current;
-        el?.addEventListener("scroll", updateArrows, { passive: true });
-        window.addEventListener("resize", updateArrows);
+        el?.addEventListener('scroll', updateArrows, { passive: true });
+        window.addEventListener('resize', updateArrows);
 
         return () => {
-            el?.removeEventListener("scroll", updateArrows);
-            window.removeEventListener("resize", updateArrows);
+            el?.removeEventListener('scroll', updateArrows);
+            window.removeEventListener('resize', updateArrows);
         };
     }, [items, updateArrows]);
 
@@ -46,20 +46,20 @@ export default function CategoryTabs({
         el.scrollTo({
             left:
                 target.offsetLeft - el.clientWidth / 2 + target.clientWidth / 2,
-            behavior: "smooth",
+            behavior: 'smooth',
         });
     }, [active]);
 
     const scrollBy = (amount: number) =>
-        scrollRef.current?.scrollBy({ left: amount, behavior: "smooth" });
+        scrollRef.current?.scrollBy({ left: amount, behavior: 'smooth' });
 
-    const all = ["Semua", ...items];
+    const all = ['Semua', ...items];
 
     return (
         <div className="relative min-w-0 flex-1">
             {/* Fade + panah kiri */}
             {canLeft && (
-                <div className="absolute left-0 top-0 z-10 flex h-full items-center bg-gradient-to-r from-white via-white/90 to-transparent pr-6">
+                <div className="absolute top-0 left-0 z-10 flex h-full items-center bg-gradient-to-r from-white via-white/90 to-transparent pr-6">
                     <button
                         type="button"
                         onClick={() => scrollBy(-240)}
@@ -74,7 +74,7 @@ export default function CategoryTabs({
             {/* Daftar kategori */}
             <div
                 ref={scrollRef}
-                className="flex gap-2 overflow-x-auto scroll-smooth py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex [scrollbar-width:none] gap-2 overflow-x-auto scroll-smooth py-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             >
                 {all.map((item) => {
                     const isActive = active === item;
@@ -86,10 +86,10 @@ export default function CategoryTabs({
                             data-active={isActive}
                             aria-pressed={isActive}
                             onClick={() => onSelect(item)}
-                            className={`shrink-0 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                            className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
                                 isActive
-                                    ? "bg-indigo-700 text-white shadow-md shadow-indigo-700/20"
-                                    : "bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                                    ? 'bg-indigo-700 text-white shadow-md shadow-indigo-700/20'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'
                             }`}
                         >
                             {item}
@@ -100,7 +100,7 @@ export default function CategoryTabs({
 
             {/* Fade + panah kanan */}
             {canRight && (
-                <div className="absolute right-0 top-0 z-10 flex h-full items-center bg-gradient-to-l from-white via-white/90 to-transparent pl-6">
+                <div className="absolute top-0 right-0 z-10 flex h-full items-center bg-gradient-to-l from-white via-white/90 to-transparent pl-6">
                     <button
                         type="button"
                         onClick={() => scrollBy(240)}

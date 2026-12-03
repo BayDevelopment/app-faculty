@@ -29,31 +29,57 @@ function pageList(current: number, last: number): (number | '…')[] {
 }
 
 /** Hanya tampil bila halaman lebih dari satu (data lebih dari batas per halaman). */
-export default function Pagination({ current, last, total, from, to, label, onChange, tone = 'light' }: PaginationProps) {
+export default function Pagination({
+    current,
+    last,
+    total,
+    from,
+    to,
+    label,
+    onChange,
+    tone = 'light',
+}: PaginationProps) {
     if (last <= 1) return null;
 
     const dark = tone === 'dark';
 
-    const base = 'grid h-10 min-w-10 place-items-center rounded-xl px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
+    const base =
+        'grid h-10 min-w-10 place-items-center rounded-xl px-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40';
     const idle = dark
         ? 'bg-white/10 text-indigo-100 hover:bg-white/20'
         : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700';
-    const active = dark ? 'bg-white text-indigo-900' : 'bg-indigo-700 text-white shadow-md shadow-indigo-700/20';
+    const active = dark
+        ? 'bg-white text-indigo-900'
+        : 'bg-indigo-700 text-white shadow-md shadow-indigo-700/20';
 
     return (
-        <nav aria-label={`Halaman ${label}`} className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-            <p className={`text-sm ${dark ? 'text-indigo-200' : 'text-slate-500'}`}>
+        <nav
+            aria-label={`Halaman ${label}`}
+            className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-between"
+        >
+            <p
+                className={`text-sm ${dark ? 'text-indigo-200' : 'text-slate-500'}`}
+            >
                 Menampilkan {from}–{to} dari {total} {label}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-                <button type="button" aria-label="Halaman sebelumnya" disabled={current <= 1} onClick={() => onChange(current - 1)} className={`${base} ${idle}`}>
+                <button
+                    type="button"
+                    aria-label="Halaman sebelumnya"
+                    disabled={current <= 1}
+                    onClick={() => onChange(current - 1)}
+                    className={`${base} ${idle}`}
+                >
                     <ChevronLeft className="h-4 w-4" />
                 </button>
 
                 {pageList(current, last).map((p, i) =>
                     p === '…' ? (
-                        <span key={`gap-${i}`} className={`px-1 text-sm ${dark ? 'text-indigo-300' : 'text-slate-400'}`}>
+                        <span
+                            key={`gap-${i}`}
+                            className={`px-1 text-sm ${dark ? 'text-indigo-300' : 'text-slate-400'}`}
+                        >
                             …
                         </span>
                     ) : (
@@ -70,7 +96,13 @@ export default function Pagination({ current, last, total, from, to, label, onCh
                     ),
                 )}
 
-                <button type="button" aria-label="Halaman berikutnya" disabled={current >= last} onClick={() => onChange(current + 1)} className={`${base} ${idle}`}>
+                <button
+                    type="button"
+                    aria-label="Halaman berikutnya"
+                    disabled={current >= last}
+                    onClick={() => onChange(current + 1)}
+                    className={`${base} ${idle}`}
+                >
                     <ChevronRight className="h-4 w-4" />
                 </button>
             </div>

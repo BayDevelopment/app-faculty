@@ -28,7 +28,7 @@ class FacultyController extends Controller
 
         return Inertia::render('faculties/index', [
             'faculties' => $faculties,
-            'filters'   => $request->only('search'),
+            'filters' => $request->only('search'),
         ]);
     }
 
@@ -88,35 +88,35 @@ class FacultyController extends Controller
         // Bersihkan misi kosong sebelum divalidasi
         $request->merge([
             'missions' => array_values(array_filter(
-                array_map(fn($m) => is_string($m) ? trim($m) : '', (array) $request->input('missions', [])),
-                fn($m) => $m !== ''
+                array_map(fn ($m) => is_string($m) ? trim($m) : '', (array) $request->input('missions', [])),
+                fn ($m) => $m !== ''
             )),
         ]);
 
         return $request->validate([
-            'name'         => ['required', 'string', 'max:255'],
-            'university'   => ['required', 'string', 'max:255'],
-            'tagline'      => ['required', 'string', 'max:255'],
-            'description'  => ['required', 'string'],
-            'hero_image'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'vision'       => ['required', 'string'],
-            'missions'     => ['required', 'array', 'min:1'],
-            'missions.*'   => ['required', 'string', 'max:500'],
-            'address'      => ['required', 'string', 'max:255'],
-            'email'        => ['required', 'email', 'max:255'],
-            'phone'        => ['required', 'string', 'max:30'],
+            'name' => ['required', 'string', 'max:255'],
+            'university' => ['required', 'string', 'max:255'],
+            'tagline' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'vision' => ['required', 'string'],
+            'missions' => ['required', 'array', 'min:1'],
+            'missions.*' => ['required', 'string', 'max:500'],
+            'address' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['required', 'string', 'max:30'],
         ], [], [
-            'name'        => 'nama fakultas',
-            'university'  => 'universitas',
-            'tagline'     => 'tagline',
+            'name' => 'nama fakultas',
+            'university' => 'universitas',
+            'tagline' => 'tagline',
             'description' => 'deskripsi',
-            'hero_image'  => 'gambar hero',
-            'vision'      => 'visi',
-            'missions'    => 'misi',
-            'missions.*'  => 'misi',
-            'address'     => 'alamat',
-            'email'       => 'email',
-            'phone'       => 'telepon',
+            'hero_image' => 'gambar hero',
+            'vision' => 'visi',
+            'missions' => 'misi',
+            'missions.*' => 'misi',
+            'address' => 'alamat',
+            'email' => 'email',
+            'phone' => 'telepon',
         ]);
     }
 }

@@ -55,7 +55,8 @@
     <meta name="apple-mobile-web-app-title" content="FEB UNIVAL">
 
     {{-- Nama situs untuk hasil pencarian Google --}}
-    <script type="application/ld+json">
+    @verbatim
+        <script type="application/ld+json">
     {
         "@context": "https://schema.org",
         "@type": "WebSite",
@@ -63,6 +64,8 @@
         "alternateName": ["FEB UNIVAL", "FEB Universitas Al-Khairiyah"],
         "url": "https://www.feb.unival-cilegon.ac.id/"
     }
+    </script>
+    @endverbatim
     </script>
 
     <script>

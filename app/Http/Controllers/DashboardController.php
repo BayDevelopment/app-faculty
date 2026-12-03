@@ -8,6 +8,7 @@ use App\Models\Program;
 use App\Models\Service;
 use App\Models\Stat;
 use App\Models\Testimonial;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -34,24 +35,24 @@ class DashboardController extends Controller
 
             'counts' => [
                 'programs' => [
-                    'total'  => Program::count(),
+                    'total' => Program::count(),
                     'active' => Program::where('is_active', true)->count(),
                 ],
                 'services' => [
-                    'total'  => Service::count(),
+                    'total' => Service::count(),
                     'active' => Service::where('is_active', true)->count(),
                 ],
                 'news' => [
-                    'total'     => News::count(),
+                    'total' => News::count(),
                     'published' => News::where('is_published', true)->count(),
-                    'draft'     => News::where('is_published', false)->count(),
+                    'draft' => News::where('is_published', false)->count(),
                 ],
                 'testimonials' => [
-                    'total'  => Testimonial::count(),
+                    'total' => Testimonial::count(),
                     'active' => Testimonial::where('is_active', true)->count(),
                 ],
                 'stats' => [
-                    'total'  => Stat::count(),
+                    'total' => Stat::count(),
                     'active' => Stat::where('is_active', true)->count(),
                 ],
                 'students' => (int) Program::where('is_active', true)->sum('student_count'),
@@ -59,7 +60,7 @@ class DashboardController extends Controller
 
             'programCompleteness' => [
                 'complete' => $completeProgramsQuery->count(),
-                'total'    => Program::count(),
+                'total' => Program::count(),
                 'incomplete' => Program::query()
                     ->where(function ($q) {
                         $q->whereNull('overview')
@@ -108,21 +109,21 @@ class DashboardController extends Controller
 
             // Data mini-chart di kartu ringkasan (6 bulan terakhir, kumulatif).
             'trends' => [
-                'programs'     => $this->cumulativeTrend(Program::class),
-                'services'     => $this->cumulativeTrend(Service::class),
-                'news'         => $this->cumulativeTrend(News::class, 'published_at'),
+                'programs' => $this->cumulativeTrend(Program::class),
+                'services' => $this->cumulativeTrend(Service::class),
+                'news' => $this->cumulativeTrend(News::class, 'published_at'),
                 'testimonials' => $this->cumulativeTrend(Testimonial::class),
                 'studentsByProgram' => Program::query()
                     ->where('is_active', true)
                     ->orderBy('sort_order')
                     ->get(['name', 'student_count'])
-                    ->map(fn($p) => ['name' => $p->name, 'value' => (int) $p->student_count])
+                    ->map(fn ($p) => ['name' => $p->name, 'value' => (int) $p->student_count])
                     ->values(),
             ],
 
             'security' => [
                 'twoFactorEnabled' => $user->two_factor_confirmed_at !== null,
-                'emailVerified'    => $user->email_verified_at !== null,
+                'emailVerified' => $user->email_verified_at !== null,
             ],
         ]);
     }
@@ -130,7 +131,7 @@ class DashboardController extends Controller
     /**
      * Total kumulatif per bulan untuk N bulan terakhir (untuk sparkline).
      *
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      * @return int[]
      */
     private function cumulativeTrend(string $model, string $column = 'created_at', int $months = 6): array
@@ -141,7 +142,7 @@ class DashboardController extends Controller
 
         $perMonth = $model::where($column, '>=', $start)
             ->pluck($column)
-            ->countBy(fn($date) => Carbon::parse($date)->format('Y-m'));
+            ->countBy(fn ($date) => Carbon::parse($date)->format('Y-m'));
 
         $series = [];
 

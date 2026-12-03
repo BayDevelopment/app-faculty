@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    type ElementType,
+    type ReactNode,
+} from 'react';
 
 type RevealProps = {
     children: ReactNode;
@@ -16,7 +22,12 @@ type RevealProps = {
  * Tips: beri `delay` pada pembungkusnya, bukan pada card yang punya efek hover,
  * supaya hover tidak ikut tertunda.
  */
-export default function Reveal({ children, delay = 0, as: Tag = 'div', className = '' }: RevealProps) {
+export default function Reveal({
+    children,
+    delay = 0,
+    as: Tag = 'div',
+    className = '',
+}: RevealProps) {
     const ref = useRef<HTMLElement>(null);
     const [visible, setVisible] = useState(false);
 
@@ -24,7 +35,9 @@ export default function Reveal({ children, delay = 0, as: Tag = 'div', className
         const el = ref.current;
         if (!el) return;
 
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduceMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
         if (reduceMotion || !('IntersectionObserver' in window)) {
             setVisible(true);
             return;
@@ -49,7 +62,9 @@ export default function Reveal({ children, delay = 0, as: Tag = 'div', className
             ref={ref}
             style={{ transitionDelay: `${delay}ms` }}
             className={`transition duration-700 ease-out ${
-                visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+                visible
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-6 opacity-0'
             } ${className}`}
         >
             {children}

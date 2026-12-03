@@ -133,6 +133,7 @@ class ServiceController extends Controller
                     // tolak spasi & karakter kontrol (tab/newline dipakai untuk menyelundupkan "//")
                     if (preg_match('/[\x00-\x20\x7F]/', $value)) {
                         $fail('Tautan tidak boleh mengandung spasi atau karakter kontrol.');
+
                         return;
                     }
 

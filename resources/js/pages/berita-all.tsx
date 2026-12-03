@@ -1,4 +1,4 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -6,13 +6,13 @@ import {
     Newspaper,
     Search,
     Tag,
-} from "lucide-react";
-import { FormEvent, useState } from "react";
+} from 'lucide-react';
+import { FormEvent, useState } from 'react';
 
-import Blob from "@/components/blob";
-import CategoryTabs from "@/components/category-tabs";
-import Reveal from "@/components/reveal";
-import PublicLayout from "@/layouts/public-layout";
+import Blob from '@/components/blob';
+import CategoryTabs from '@/components/category-tabs';
+import Reveal from '@/components/reveal';
+import PublicLayout from '@/layouts/public-layout';
 
 /* ------------------------------------------------------------------ */
 /* TYPES                                                              */
@@ -64,10 +64,10 @@ type Props = {
 /* ------------------------------------------------------------------ */
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
+    new Date(date).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
     });
 
 /* ------------------------------------------------------------------ */
@@ -75,9 +75,9 @@ const formatDate = (date: string) =>
 /* ------------------------------------------------------------------ */
 
 export default function BeritaAll({ news, categories = [], filters }: Props) {
-    const [search, setSearch] = useState(filters.search ?? "");
+    const [search, setSearch] = useState(filters.search ?? '');
 
-    const currentCategory = filters.category || "Semua";
+    const currentCategory = filters.category || 'Semua';
 
     /* -------------------------------------------------------------- */
     /* SEARCH                                                         */
@@ -87,11 +87,11 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
         event.preventDefault();
 
         router.get(
-            "/berita",
+            '/berita',
             {
                 search: search || undefined,
                 category:
-                    currentCategory !== "Semua" ? currentCategory : undefined,
+                    currentCategory !== 'Semua' ? currentCategory : undefined,
             },
             {
                 preserveState: true,
@@ -107,10 +107,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
 
     const handleCategory = (category: string) => {
         router.get(
-            "/berita",
+            '/berita',
             {
                 search: search || undefined,
-                category: category !== "Semua" ? category : undefined,
+                category: category !== 'Semua' ? category : undefined,
             },
             {
                 preserveState: true,
@@ -125,10 +125,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
     /* -------------------------------------------------------------- */
 
     const handleReset = () => {
-        setSearch("");
+        setSearch('');
 
         router.get(
-            "/berita",
+            '/berita',
             {},
             {
                 preserveState: true,
@@ -147,13 +147,13 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
             {/* ====================================================== */}
 
             <section className="relative overflow-hidden">
-                <Blob className="-left-32 -top-24 h-[26rem] w-[26rem] bg-gradient-to-br from-indigo-400/50 to-sky-300/40" />
+                <Blob className="-top-24 -left-32 h-[26rem] w-[26rem] bg-gradient-to-br from-indigo-400/50 to-sky-300/40" />
 
-                <Blob className="right-[-8rem] top-10 h-[28rem] w-[28rem] bg-gradient-to-br from-teal-300/50 to-emerald-200/40" />
+                <Blob className="top-10 right-[-8rem] h-[28rem] w-[28rem] bg-gradient-to-br from-teal-300/50 to-emerald-200/40" />
 
                 <Blob className="bottom-[-6rem] left-1/3 h-64 w-64 bg-gradient-to-br from-amber-200/60 to-orange-200/30" />
 
-                <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pb-20 lg:pt-32">
+                <div className="relative mx-auto max-w-7xl px-4 pt-28 pb-16 sm:px-6 lg:px-8 lg:pt-32 lg:pb-20">
                     {/* Breadcrumb */}
                     <Reveal>
                         <nav
@@ -183,7 +183,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                 Informasi Fakultas
                             </span>
 
-                            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-indigo-950 sm:text-5xl lg:text-6xl">
+                            <h1 className="mt-5 text-4xl leading-tight font-extrabold tracking-tight text-indigo-950 sm:text-5xl lg:text-6xl">
                                 Berita & Informasi
                             </h1>
 
@@ -211,7 +211,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                     onSubmit={handleSearch}
                                     className="relative w-full shrink-0 lg:w-80"
                                 >
-                                    <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                                    <Search className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400" />
 
                                     <input
                                         type="text"
@@ -220,7 +220,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                             setSearch(event.target.value)
                                         }
                                         placeholder="Cari berita..."
-                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pl-12 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
                                     />
                                 </form>
 
@@ -241,7 +241,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
             {/* ====================================================== */}
 
             <section className="relative overflow-hidden pb-20 lg:pb-28">
-                <Blob className="-right-32 top-20 h-96 w-96 bg-gradient-to-br from-sky-200/40 to-indigo-200/30" />
+                <Blob className="top-20 -right-32 h-96 w-96 bg-gradient-to-br from-sky-200/40 to-indigo-200/30" />
 
                 <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     {/* Header */}
@@ -260,7 +260,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                             <p className="text-sm text-slate-500">
                                 {news.total > 0
                                     ? `Menampilkan ${news.from}–${news.to} dari ${news.total} berita`
-                                    : "Tidak ada berita"}
+                                    : 'Tidak ada berita'}
                             </p>
                         </div>
                     </Reveal>
@@ -297,7 +297,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                 )}
 
                                                 {/* Category */}
-                                                <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-sm backdrop-blur">
+                                                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-sm backdrop-blur">
                                                     <Tag className="h-3.5 w-3.5" />
                                                     {item.category}
                                                 </span>
@@ -315,7 +315,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                     </span>
                                                 </div>
 
-                                                <h3 className="mt-4 line-clamp-3 text-xl font-bold leading-snug text-indigo-950 transition group-hover:text-indigo-700">
+                                                <h3 className="mt-4 line-clamp-3 text-xl leading-snug font-bold text-indigo-950 transition group-hover:text-indigo-700">
                                                     {item.title}
                                                 </h3>
 
@@ -353,14 +353,14 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                             return (
                                                 <Link
                                                     key={`${link.label}-${index}`}
-                                                    href={link.url || "#"}
+                                                    href={link.url || '#'}
                                                     preserveScroll
                                                     className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 text-sm font-semibold transition ${
                                                         !link.url
-                                                            ? "pointer-events-none border-slate-100 bg-slate-50 text-slate-300"
+                                                            ? 'pointer-events-none border-slate-100 bg-slate-50 text-slate-300'
                                                             : link.active
-                                                              ? "border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20"
-                                                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                                              ? 'border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20'
+                                                              : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'
                                                     }`}
                                                 >
                                                     {isPrevious ? (
@@ -394,11 +394,11 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                             {/* Info pagination */}
                             {news.last_page > 1 && (
                                 <div className="mt-5 text-center text-sm text-slate-500">
-                                    Halaman{" "}
+                                    Halaman{' '}
                                     <span className="font-semibold text-indigo-700">
                                         {news.current_page}
-                                    </span>{" "}
-                                    dari{" "}
+                                    </span>{' '}
+                                    dari{' '}
                                     <span className="font-semibold text-indigo-700">
                                         {news.last_page}
                                     </span>

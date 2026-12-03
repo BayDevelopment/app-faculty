@@ -8,6 +8,7 @@ import {
     Plus,
     Search,
     Trash2,
+    TriangleAlert,
     X,
 } from "lucide-react";
 import {
@@ -19,8 +20,10 @@ import {
     type ReactNode,
 } from "react";
 import Swal from "sweetalert2";
-import Blob from "@/components/blob";
+import BackgroundBlob from "@/components/blob";
 import Reveal from "@/components/reveal";
+import RichTextEditor from "@/components/RichTextEditor";
+import Cropper, { type Area } from "react-easy-crop";
 import {
     Dialog,
     DialogContent,
@@ -28,6 +31,55 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+
+/* ------------------------------------------------------------------ */
+/*  IMAGE CROP HELPERS                                                  */
+/* ------------------------------------------------------------------ */
+
+const createCropImage = (url: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("Gagal membaca gambar."));
+        image.src = url;
+    });
+
+const getCroppedImage = async (
+    imageSrc: string,
+    pixelCrop: Area,
+): Promise<globalThis.Blob> => {
+    const image = await createCropImage(imageSrc);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    if (!ctx) {
+        throw new Error("Canvas tidak tersedia.");
+    }
+
+    const outputSize = 800;
+    canvas.width = outputSize;
+    canvas.height = outputSize;
+    ctx.clearRect(0, 0, outputSize, outputSize);
+
+    ctx.drawImage(
+        image,
+        pixelCrop.x,
+        pixelCrop.y,
+        pixelCrop.width,
+        pixelCrop.height,
+        0,
+        0,
+        outputSize,
+        outputSize,
+    );
+
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("Gagal membuat gambar hasil crop."));
+        }, "image/png");
+    });
+};
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
@@ -177,6 +229,12 @@ const esc = (v: string) =>
 const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
+const revokeObjectUrl = (url: string | null) => {
+    if (url?.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+    }
+};
+
 const swalDeleteClass = {
     container: "backdrop-blur-sm!",
     popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
@@ -200,6 +258,15 @@ const stagger = (i: number, cols = 3) => (i % cols) * 110;
 
 const toForm = (list: string[] | null | undefined) =>
     list?.length ? list : [""];
+
+/** Ikhtisar lama berupa teks biasa diubah jadi paragraf, supaya baris barunya tidak hilang. */
+const toHtml = (v: string | null) =>
+    !v || v.trimStart().startsWith("<")
+        ? (v ?? "")
+        : v
+              .split(/\n+/)
+              .map((line) => `<p>${esc(line)}</p>`)
+              .join("");
 
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN KECIL                                                      */
@@ -471,6 +538,148 @@ function Pagination({ links }: { links: PaginationLink[] }) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  ALERT GAMBAR (responsive & elegan)                                  */
+/* ------------------------------------------------------------------ */
+
+type ImageAlertState = {
+    tone: "warning" | "error";
+    title: string;
+    message: string;
+    stats?: { label: string; value: string; ok: boolean }[];
+    progress?: number; // 0–100
+    confirmLabel: string;
+    cancelLabel?: string;
+    onConfirm?: () => void;
+    onCancel?: () => void;
+};
+
+function ImageAlertDialog({
+    alert,
+    onClose,
+}: {
+    alert: ImageAlertState | null;
+    onClose: (confirmed: boolean) => void;
+}) {
+    const warning = alert?.tone !== "error";
+
+    return (
+        <Dialog open={!!alert} onOpenChange={(v) => !v && onClose(false)}>
+            <DialogContent
+                className="w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border-slate-200 bg-white p-0 dark:border-white/10 dark:bg-indigo-950"
+                onInteractOutside={(e) => e.preventDefault()}
+            >
+                {alert && (
+                    <>
+                        <div
+                            className={`h-1.5 w-full ${
+                                warning
+                                    ? "bg-gradient-to-r from-amber-400 to-orange-400"
+                                    : "bg-gradient-to-r from-rose-500 to-pink-400"
+                            }`}
+                        />
+
+                        <div className="grid gap-5 px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
+                            <DialogHeader className="items-center gap-0 text-center sm:text-center">
+                                <span
+                                    className={`mb-4 grid h-16 w-16 place-items-center rounded-2xl ring-8 ${
+                                        warning
+                                            ? "bg-amber-100 text-amber-600 ring-amber-50 dark:bg-amber-500/20 dark:text-amber-300 dark:ring-amber-500/5"
+                                            : "bg-rose-100 text-rose-600 ring-rose-50 dark:bg-rose-500/20 dark:text-rose-300 dark:ring-rose-500/5"
+                                    }`}
+                                >
+                                    {warning ? (
+                                        <TriangleAlert className="h-8 w-8" />
+                                    ) : (
+                                        <ImageOff className="h-8 w-8" />
+                                    )}
+                                </span>
+                                <DialogTitle className={titleCls}>
+                                    {alert.title}
+                                </DialogTitle>
+                                <DialogDescription
+                                    className={`${mutedCls} mt-1.5 leading-relaxed`}
+                                >
+                                    {alert.message}
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            {alert.stats && (
+                                <div className="grid gap-3">
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {alert.stats.map((s) => (
+                                            <div
+                                                key={s.label}
+                                                className={`rounded-2xl border p-3.5 text-center ${
+                                                    s.ok
+                                                        ? "border-teal-200 bg-teal-50 dark:border-teal-500/20 dark:bg-teal-500/5"
+                                                        : "border-rose-200 bg-rose-50 dark:border-rose-500/20 dark:bg-rose-500/5"
+                                                }`}
+                                            >
+                                                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                                    {s.label}
+                                                </p>
+                                                <p
+                                                    className={`mt-1 text-sm font-bold tabular-nums sm:text-base ${
+                                                        s.ok
+                                                            ? "text-teal-700 dark:text-teal-300"
+                                                            : "text-rose-600 dark:text-rose-300"
+                                                    }`}
+                                                >
+                                                    {s.value}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {alert.progress != null && (
+                                        <div className="grid gap-1.5">
+                                            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                <span>Kecocokan resolusi</span>
+                                                <span className="tabular-nums">
+                                                    {alert.progress}%
+                                                </span>
+                                            </div>
+                                            <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                                                <div
+                                                    className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-400 transition-all"
+                                                    style={{
+                                                        width: `${alert.progress}%`,
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+                                {alert.cancelLabel && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onClose(false)}
+                                        className={`${btnGhost} w-full sm:w-auto`}
+                                    >
+                                        {alert.cancelLabel}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    autoFocus
+                                    onClick={() => onClose(true)}
+                                    className={`${btnPrimary} w-full sm:w-auto`}
+                                >
+                                    {alert.confirmLabel}
+                                </button>
+                            </div>
+                        </div>
+                    </>
+                )}
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/* ------------------------------------------------------------------ */
 /*  HALAMAN                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -484,8 +693,51 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
     const [heroPreview, setHeroPreview] = useState<string | null>(null);
     const [headPreview, setHeadPreview] = useState<string | null>(null);
     const [search, setSearch] = useState(filters.search ?? "");
+
+    const [cropOpen, setCropOpen] = useState(false);
+    const [cropImage, setCropImage] = useState<string | null>(null);
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(
+        null,
+    );
+    const [cropBusy, setCropBusy] = useState(false);
+
+    const [imageAlert, setImageAlert] = useState<ImageAlertState | null>(null);
+
+    const closeImageAlert = (confirmed: boolean) => {
+        const current = imageAlert;
+        setImageAlert(null);
+
+        if (confirmed) current?.onConfirm?.();
+        else current?.onCancel?.();
+    };
+
     const heroRef = useRef<HTMLInputElement>(null);
     const headRef = useRef<HTMLInputElement>(null);
+    const heroPreviewRef = useRef<string | null>(null);
+    const headPreviewRef = useRef<string | null>(null);
+    const cropImageRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        heroPreviewRef.current = heroPreview;
+    }, [heroPreview]);
+
+    useEffect(() => {
+        headPreviewRef.current = headPreview;
+    }, [headPreview]);
+
+    useEffect(() => {
+        cropImageRef.current = cropImage;
+    }, [cropImage]);
+
+    useEffect(() => {
+        return () => {
+            revokeObjectUrl(heroPreviewRef.current);
+            revokeObjectUrl(headPreviewRef.current);
+            revokeObjectUrl(cropImageRef.current);
+        };
+    }, []);
 
     const form = useForm<ProgramForm>(emptyForm);
     const errors = form.errors as Record<string, string>;
@@ -521,6 +773,176 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
         });
     }, [flash?.success, flash?.error]);
 
+    /* ---------- Hero crop ---------- */
+    const cleanupCropImage = () => {
+        revokeObjectUrl(cropImage);
+
+        if (heroRef.current) {
+            heroRef.current.value = "";
+        }
+
+        setCropImage(null);
+        setCroppedAreaPixels(null);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setCropOpen(false);
+    };
+
+    const clearHeroPreview = () => {
+        revokeObjectUrl(heroPreview);
+        setHeroPreview(null);
+    };
+
+    const clearHeadPreview = () => {
+        revokeObjectUrl(headPreview);
+        setHeadPreview(null);
+    };
+
+    const openHeroCrop = (imageUrl: string) => {
+        setCropImage(imageUrl);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1);
+        setCroppedAreaPixels(null);
+        setCropOpen(true);
+    };
+
+    const handleHeroPick = (file: File | null) => {
+        if (!file) return;
+
+        const resetInput = () => {
+            if (heroRef.current) heroRef.current.value = "";
+        };
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+            setImageAlert({
+                tone: "error",
+                title: "Format tidak didukung",
+                message: "Gunakan gambar berformat JPG, JPEG, PNG, atau WEBP.",
+                confirmLabel: "Mengerti",
+                onConfirm: resetInput,
+                onCancel: resetInput,
+            });
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setImageAlert({
+                tone: "error",
+                title: "Ukuran file terlalu besar",
+                message:
+                    "Ukuran gambar maksimal 2 MB. Kompres atau pilih gambar lain.",
+                stats: [
+                    {
+                        label: "Ukuran file",
+                        value: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+                        ok: false,
+                    },
+                    { label: "Maksimal", value: "2 MB", ok: true },
+                ],
+                confirmLabel: "Pilih Gambar Lain",
+                onConfirm: resetInput,
+                onCancel: resetInput,
+            });
+            return;
+        }
+
+        const imageUrl = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.onload = () => {
+            const { naturalWidth: width, naturalHeight: height } = image;
+            const MIN = 1200;
+
+            if (width < MIN || height < MIN) {
+                setImageAlert({
+                    tone: "warning",
+                    title: "Resolusi kurang optimal",
+                    message:
+                        "Gambar tetap bisa dipakai dan akan di-crop menjadi 800 × 800 px, tetapi hasilnya bisa kurang tajam.",
+                    stats: [
+                        {
+                            label: "Gambar Anda",
+                            value: `${width} × ${height} px`,
+                            ok: false,
+                        },
+                        {
+                            label: "Disarankan",
+                            value: `≥ ${MIN} × ${MIN} px`,
+                            ok: true,
+                        },
+                    ],
+                    progress: Math.round(
+                        Math.min(1, Math.min(width, height) / MIN) * 100,
+                    ),
+                    confirmLabel: "Lanjut Crop",
+                    cancelLabel: "Pilih Lagi",
+                    onConfirm: () => openHeroCrop(imageUrl),
+                    onCancel: () => {
+                        URL.revokeObjectURL(imageUrl);
+                        resetInput();
+                    },
+                });
+                return;
+            }
+
+            openHeroCrop(imageUrl);
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(imageUrl);
+            setImageAlert({
+                tone: "error",
+                title: "Gambar tidak dapat dibaca",
+                message: "File mungkin rusak. Silakan pilih gambar lain.",
+                confirmLabel: "OK",
+                onConfirm: resetInput,
+                onCancel: resetInput,
+            });
+        };
+
+        image.src = imageUrl;
+    };
+
+    const handleCropComplete = async () => {
+        if (!cropImage || !croppedAreaPixels) return;
+
+        setCropBusy(true);
+
+        try {
+            const blob = await getCroppedImage(cropImage, croppedAreaPixels);
+
+            if (blob.size > 2 * 1024 * 1024) {
+                throw new Error("Ukuran hasil crop masih lebih dari 2 MB.");
+            }
+
+            const croppedFile = new File([blob], `hero-${Date.now()}.png`, {
+                type: "image/png",
+            });
+
+            form.setData("hero_image", croppedFile);
+
+            const previewUrl = URL.createObjectURL(blob);
+            revokeObjectUrl(heroPreview);
+            setHeroPreview(previewUrl);
+
+            cleanupCropImage();
+        } catch (error) {
+            setImageAlert({
+                tone: "error",
+                title: "Gagal memproses gambar",
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : "Silakan coba lagi.",
+                confirmLabel: "OK",
+            });
+        } finally {
+            setCropBusy(false);
+        }
+    };
+
     /* ---------- Modal ---------- */
     const resetFiles = () => {
         if (heroRef.current) {
@@ -533,16 +955,18 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
     };
 
     const openCreate = () => {
+        cleanupCropImage();
         setEditing(null);
         form.reset();
         form.clearErrors();
         resetFiles();
-        setHeroPreview(null);
-        setHeadPreview(null);
+        clearHeroPreview();
+        clearHeadPreview();
         setOpen(true);
     };
 
     const openEdit = (p: Program) => {
+        cleanupCropImage();
         setEditing(p);
         form.clearErrors();
         form.setData({
@@ -552,7 +976,7 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
             accreditation: p.accreditation,
             description: p.description,
             hero_image: null,
-            overview: p.overview ?? "",
+            overview: toHtml(p.overview),
             vision: p.vision ?? "",
             duration: p.duration ?? "",
             credits: p.credits != null ? String(p.credits) : "",
@@ -578,18 +1002,21 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
             is_active: p.is_active,
         });
         resetFiles();
+        clearHeroPreview();
+        clearHeadPreview();
         setHeroPreview(p.hero_image ? `/storage/${p.hero_image}` : null);
         setHeadPreview(p.head_photo ? `/storage/${p.head_photo}` : null);
         setOpen(true);
     };
 
     const closeModal = () => {
+        cleanupCropImage();
         setOpen(false);
         form.reset();
         form.clearErrors();
         resetFiles();
-        setHeroPreview(null);
-        setHeadPreview(null);
+        clearHeroPreview();
+        clearHeadPreview();
     };
 
     const submit = (e: FormEvent) => {
@@ -718,14 +1145,14 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
                 {/* dekorasi latar */}
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <BackgroundBlob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <BackgroundBlob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-8">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
-                        <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
+                        <BackgroundBlob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <BackgroundBlob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
                             <div className="max-w-2xl">
@@ -1099,13 +1526,13 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             label="Deskripsi singkat"
                             required
                             error={errors.description}
-                            hint="Tampil di kartu daftar program studi."
+                            hint="Tulis ringkasan singkat 1–3 kalimat yang menjelaskan fokus dan keunggulan program studi. Tampil di kartu daftar program studi."
                         >
                             <textarea
                                 rows={3}
                                 className={inputCls}
                                 value={form.data.description}
-                                placeholder="Ringkasan satu-dua kalimat tentang program studi..."
+                                placeholder="Contoh: Program studi yang mempersiapkan mahasiswa menjadi tenaga profesional di bidang teknologi informasi..."
                                 onChange={(e) =>
                                     form.setData("description", e.target.value)
                                 }
@@ -1117,13 +1544,15 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             error={errors.overview}
                             hint="Penjelasan lengkap untuk halaman detail."
                         >
-                            <textarea
-                                rows={5}
-                                className={inputCls}
+                            <RichTextEditor
+                                key={editing?.id ?? "new"}
                                 value={form.data.overview}
                                 placeholder="Latar belakang, fokus keilmuan, dan keunggulan program studi..."
-                                onChange={(e) =>
-                                    form.setData("overview", e.target.value)
+                                onChange={(html) =>
+                                    form.setData(
+                                        "overview",
+                                        html === "<p></p>" ? "" : html,
+                                    )
                                 }
                             />
                         </Field>
@@ -1140,20 +1569,119 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             />
                         </Field>
 
-                        <ImageField
-                            label="Gambar Hero"
-                            inputRef={heroRef}
-                            preview={heroPreview}
-                            error={errors.hero_image}
-                            previewClass="h-36 w-full"
-                            onPick={(file) => {
-                                form.setData("hero_image", file);
+                        <Field label="Gambar Hero" error={errors.hero_image}>
+                            <div className="space-y-3">
+                                <label
+                                    htmlFor="program-hero-image"
+                                    className="group relative block cursor-pointer overflow-hidden rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/50 transition hover:border-indigo-400 hover:bg-indigo-50 dark:border-indigo-500/20 dark:bg-indigo-500/5 dark:hover:border-indigo-400/50"
+                                >
+                                    {heroPreview ? (
+                                        <div className="relative aspect-[16/7] w-full overflow-hidden rounded-2xl">
+                                            <img
+                                                src={heroPreview}
+                                                alt="Preview gambar hero"
+                                                className="h-full w-full object-contain bg-slate-100 transition duration-500 group-hover:scale-[1.01] dark:bg-white/5"
+                                            />
+                                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 pt-16">
+                                                <div className="flex items-end justify-between gap-4">
+                                                    <div>
+                                                        <p className="text-sm font-bold text-white">
+                                                            Gambar Hero
+                                                        </p>
+                                                        <p className="mt-1 text-xs text-white/75">
+                                                            Klik untuk mengganti
+                                                            gambar dan crop
+                                                            ulang
+                                                        </p>
+                                                    </div>
+                                                    <span className="shrink-0 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md">
+                                                        800 × 800 px
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex min-h-[250px] flex-col items-center justify-center px-6 py-10 text-center">
+                                            <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-indigo-100 text-indigo-600 transition group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-500/10 dark:text-indigo-300">
+                                                <ImageIcon className="h-7 w-7" />
+                                            </div>
+                                            <p className="text-sm font-bold text-slate-800 dark:text-white">
+                                                Upload Gambar Hero
+                                            </p>
+                                            <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                                Pilih gambar berkualitas baik.
+                                                Setelah dipilih, gambar akan
+                                                masuk ke editor crop 1 : 1.
+                                            </p>
+                                            <div className="mt-4 flex flex-wrap justify-center gap-2">
+                                                <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10">
+                                                    JPG
+                                                </span>
+                                                <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10">
+                                                    PNG
+                                                </span>
+                                                <span className="rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10">
+                                                    WEBP
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <input
+                                        ref={heroRef}
+                                        id="program-hero-image"
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        className="hidden"
+                                        onChange={(e) =>
+                                            handleHeroPick(
+                                                e.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+                                </label>
 
-                                if (file) {
-                                    setHeroPreview(URL.createObjectURL(file));
-                                }
-                            }}
-                        />
+                                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/20 dark:bg-amber-500/5">
+                                    <div className="flex gap-3">
+                                        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
+                                            <ImageIcon className="h-4 w-4" />
+                                        </div>
+                                        <div className="min-w-0">
+                                            <p className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                                                Rekomendasi Gambar Hero
+                                            </p>
+                                            <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300/80">
+                                                <li>
+                                                    • Minimal sumber:{" "}
+                                                    <strong>
+                                                        1200 × 1200 px
+                                                    </strong>
+                                                </li>
+                                                <li>
+                                                    • Hasil crop:{" "}
+                                                    <strong>
+                                                        800 × 800 px
+                                                    </strong>
+                                                </li>
+                                                <li>
+                                                    • Rasio crop:{" "}
+                                                    <strong>1 : 1</strong>
+                                                </li>
+                                                <li>
+                                                    • Ukuran maksimal:{" "}
+                                                    <strong>2 MB</strong>
+                                                </li>
+                                                <li>
+                                                    • Gunakan{" "}
+                                                    <strong>PNG</strong> jika
+                                                    ingin mempertahankan
+                                                    background transparan
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </Field>
 
                         {/* ---- Ketua program studi ---- */}
                         <SectionLabel>Ketua program studi</SectionLabel>
@@ -1195,9 +1723,12 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             previewClass="h-28 w-28"
                             onPick={(file) => {
                                 form.setData("head_photo", file);
+                                revokeObjectUrl(headPreview);
 
                                 if (file) {
                                     setHeadPreview(URL.createObjectURL(file));
+                                } else {
+                                    setHeadPreview(null);
                                 }
                             }}
                         />
@@ -1429,6 +1960,109 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                     </form>
                 </DialogContent>
             </Dialog>
+
+            {/* ============ MODAL CROP HERO ============ */}
+            <Dialog
+                open={cropOpen}
+                onOpenChange={(value) => {
+                    if (!value && !cropBusy) cleanupCropImage();
+                }}
+            >
+                <DialogContent
+                    className="w-[calc(100%-2rem)] max-w-3xl overflow-hidden rounded-3xl border-slate-200 bg-white p-0 dark:border-white/10 dark:bg-indigo-950"
+                    onInteractOutside={(e) => e.preventDefault()}
+                    onEscapeKeyDown={(e) => {
+                        if (cropBusy) e.preventDefault();
+                    }}
+                >
+                    <DialogHeader className="border-b border-slate-200 px-6 py-5 dark:border-white/10">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <DialogTitle className={titleCls}>
+                                    Sesuaikan Gambar Hero
+                                </DialogTitle>
+                                <DialogDescription className={mutedCls}>
+                                    Geser gambar dan atur zoom. Area crop akan
+                                    menghasilkan gambar 800 × 800 px.
+                                </DialogDescription>
+                            </div>
+                            <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1.5 text-[11px] font-bold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">
+                                1 : 1
+                            </span>
+                        </div>
+                    </DialogHeader>
+
+                    {cropImage && (
+                        <div className="grid gap-5 p-5 sm:p-6">
+                            <div className="relative h-[420px] overflow-hidden rounded-2xl bg-slate-950">
+                                <Cropper
+                                    image={cropImage}
+                                    crop={crop}
+                                    zoom={zoom}
+                                    aspect={1}
+                                    cropShape="rect"
+                                    showGrid
+                                    objectFit="contain"
+                                    onCropChange={setCrop}
+                                    onZoomChange={setZoom}
+                                    onCropComplete={(_, pixels) =>
+                                        setCroppedAreaPixels(pixels)
+                                    }
+                                />
+                                <div className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-[11px] font-bold text-white backdrop-blur-md">
+                                    Hero · 1 : 1 · 800 × 800 px
+                                </div>
+                            </div>
+
+                            <div className="grid gap-2">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                        Zoom
+                                    </span>
+                                    <span className="text-xs tabular-nums text-slate-400">
+                                        {zoom.toFixed(1)}×
+                                    </span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min={1}
+                                    max={3}
+                                    step={0.1}
+                                    value={zoom}
+                                    onChange={(e) =>
+                                        setZoom(Number(e.target.value))
+                                    }
+                                    className="w-full accent-indigo-700"
+                                />
+                            </div>
+
+                            <div className="flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
+                                <button
+                                    type="button"
+                                    onClick={() => cleanupCropImage()}
+                                    disabled={cropBusy}
+                                    className={btnGhost}
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleCropComplete}
+                                    disabled={cropBusy || !croppedAreaPixels}
+                                    className={btnPrimary}
+                                >
+                                    {cropBusy
+                                        ? "Memproses..."
+                                        : "Gunakan Gambar"}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            {/* ============ ALERT GAMBAR ============ */}
+            <ImageAlertDialog alert={imageAlert} onClose={closeImageAlert} />
         </>
     );
 }

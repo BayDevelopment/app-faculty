@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from "@inertiajs/react";
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     ExternalLink,
@@ -11,11 +11,11 @@ import {
     ShieldCheck,
     Users,
     type LucideIcon,
-} from "lucide-react";
-import type { ReactNode } from "react";
-import Blob from "@/components/blob";
-import Reveal from "@/components/reveal";
-import { dashboard } from "@/routes";
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import Blob from '@/components/blob';
+import Reveal from '@/components/reveal';
+import { dashboard } from '@/routes';
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
@@ -91,62 +91,62 @@ type Props = {
 /* ------------------------------------------------------------------ */
 
 const card =
-    "rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
-const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
-const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
-const bodyCls = "text-slate-600 dark:text-slate-300";
+    'rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
+const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
+const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
+const bodyCls = 'text-slate-600 dark:text-slate-300';
 
 const tones = {
     indigo: {
-        chip: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
-        chart: "text-indigo-600 dark:text-indigo-400",
+        chip: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+        chart: 'text-indigo-600 dark:text-indigo-400',
     },
     teal: {
-        chip: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
-        chart: "text-teal-600 dark:text-teal-400",
+        chip: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
+        chart: 'text-teal-600 dark:text-teal-400',
     },
     amber: {
-        chip: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
-        chart: "text-amber-500 dark:text-amber-400",
+        chip: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+        chart: 'text-amber-500 dark:text-amber-400',
     },
     sky: {
-        chip: "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300",
-        chart: "text-sky-600 dark:text-sky-400",
+        chip: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+        chart: 'text-sky-600 dark:text-sky-400',
     },
     rose: {
-        chip: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
-        chart: "text-rose-500 dark:text-rose-400",
+        chip: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+        chart: 'text-rose-500 dark:text-rose-400',
     },
 } as const;
 
 type Tone = keyof typeof tones;
 
-const nf = new Intl.NumberFormat("id-ID");
+const nf = new Intl.NumberFormat('id-ID');
 
 const formatDate = (iso: string | null) =>
     iso
-        ? new Date(iso).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
+        ? new Date(iso).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
           })
-        : "-";
+        : '-';
 
 const greeting = () => {
     const h = new Date().getHours();
 
-    if (h < 11) return "pagi";
-    if (h < 15) return "siang";
-    if (h < 18) return "sore";
+    if (h < 11) return 'pagi';
+    if (h < 15) return 'siang';
+    if (h < 18) return 'sore';
 
-    return "malam";
+    return 'malam';
 };
 
 /** Jeda bergilir per kolom, sama seperti di landing page. */
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
 
 const hideBroken = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    e.currentTarget.style.visibility = "hidden";
+    e.currentTarget.style.visibility = 'hidden';
 };
 
 /* ------------------------------------------------------------------ */
@@ -174,7 +174,7 @@ function Sparkline({ data, tone }: { data: number[]; tone: Tone }) {
         return [x, y] as const;
     });
 
-    const line = points.map(([x, y]) => `${x},${y}`).join(" ");
+    const line = points.map(([x, y]) => `${x},${y}`).join(' ');
     const area = `${pad},${h} ${line} ${w - pad},${h}`;
     const [lastX, lastY] = points[points.length - 1];
 
@@ -257,7 +257,7 @@ function SummaryCard({
                 >
                     <Icon className="h-6 w-6" />
                 </span>
-                <p className="mt-5 text-4xl font-extrabold tabular-nums text-indigo-950 dark:text-white">
+                <p className="mt-5 text-4xl font-extrabold text-indigo-950 tabular-nums dark:text-white">
                     {nf.format(value)}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
@@ -285,7 +285,7 @@ function BarRow({
         <div className="space-y-1.5">
             <div className="flex justify-between text-sm">
                 <span className={bodyCls}>{label}</span>
-                <span className="font-bold tabular-nums text-indigo-950 dark:text-white">
+                <span className="font-bold text-indigo-950 tabular-nums dark:text-white">
                     {value}
                 </span>
             </div>
@@ -310,15 +310,15 @@ function CardHeading({ title, text }: { title: string; text?: string }) {
 
 function Pill({
     children,
-    color = "indigo",
+    color = 'indigo',
 }: {
     children: ReactNode;
-    color?: "indigo" | "teal" | "amber";
+    color?: 'indigo' | 'teal' | 'amber';
 }) {
     const map = {
-        indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
-        teal: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
-        amber: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+        indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
+        teal: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
+        amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
     };
 
     return (
@@ -332,10 +332,10 @@ function Pill({
 
 function Avatar({ name, photo }: { name: string; photo: string | null }) {
     const initials = name
-        .split(" ")
+        .split(' ')
         .slice(0, 2)
         .map((w) => w[0])
-        .join("")
+        .join('')
         .toUpperCase();
 
     return photo ? (
@@ -370,7 +370,7 @@ export default function Dashboard({
     trends,
 }: Props) {
     const { auth } = usePage<{ auth?: { user?: { name?: string } } }>().props;
-    const firstName = auth?.user?.name?.split(" ")[0];
+    const firstName = auth?.user?.name?.split(' ')[0];
 
     const completion = programCompleteness.total
         ? Math.round(
@@ -391,14 +391,14 @@ export default function Dashboard({
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
                 {/* dekorasi latar */}
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <Blob className="top-40 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <Blob className="top-[28rem] -right-24 h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
                 <Blob className="bottom-0 left-1/3 h-72 w-72 bg-gradient-to-br from-amber-200/50 to-orange-100/20 dark:from-amber-400/10 dark:to-orange-300/0" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-10">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <Blob className="-top-20 -right-16 h-72 w-72 bg-white/15" />
                         <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative max-w-2xl">
@@ -409,15 +409,15 @@ export default function Dashboard({
                                 </p>
                             )}
 
-                            <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                            <h1 className="mt-5 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                 Selamat {greeting()}
-                                {firstName ? `, ${firstName}` : ""}
+                                {firstName ? `, ${firstName}` : ''}
                             </h1>
 
                             <p className="mt-3 max-w-xl text-base leading-relaxed text-indigo-100">
                                 {faculty
                                     ? `Kelola konten ${faculty.name}: ${faculty.tagline}`
-                                    : "Kelola konten website fakultas dari sini."}
+                                    : 'Kelola konten website fakultas dari sini.'}
                             </p>
 
                             <div className="mt-7 flex flex-wrap gap-3">
@@ -526,7 +526,7 @@ export default function Dashboard({
                                                 </p>
 
                                                 <p className={mutedCls}>
-                                                    {n.category} ·{" "}
+                                                    {n.category} ·{' '}
                                                     {formatDate(
                                                         n.published_at ??
                                                             n.created_at,
@@ -537,13 +537,13 @@ export default function Dashboard({
                                             <Pill
                                                 color={
                                                     n.is_published
-                                                        ? "teal"
-                                                        : "amber"
+                                                        ? 'teal'
+                                                        : 'amber'
                                                 }
                                             >
                                                 {n.is_published
-                                                    ? "Terbit"
-                                                    : "Draft"}
+                                                    ? 'Terbit'
+                                                    : 'Draft'}
                                             </Pill>
                                         </li>
                                     ))}
@@ -582,8 +582,8 @@ export default function Dashboard({
 
                                         <p className={mutedCls}>
                                             {security.twoFactorEnabled
-                                                ? "Sudah aktif"
-                                                : "Belum diaktifkan"}
+                                                ? 'Sudah aktif'
+                                                : 'Belum diaktifkan'}
                                         </p>
                                     </div>
                                 </div>
@@ -610,8 +610,8 @@ export default function Dashboard({
 
                                         <p className={mutedCls}>
                                             {security.emailVerified
-                                                ? "Sudah terverifikasi"
-                                                : "Belum terverifikasi"}
+                                                ? 'Sudah terverifikasi'
+                                                : 'Belum terverifikasi'}
                                         </p>
                                     </div>
                                 </div>
@@ -639,7 +639,7 @@ export default function Dashboard({
                                 text={`${programCompleteness.complete} dari ${programCompleteness.total} program punya detail lengkap`}
                             />
 
-                            <p className="text-4xl font-extrabold tabular-nums text-indigo-950 dark:text-white">
+                            <p className="text-4xl font-extrabold text-indigo-950 tabular-nums dark:text-white">
                                 {completion}%
                             </p>
 
@@ -684,7 +684,7 @@ export default function Dashboard({
                                 text="Per jenjang dan akreditasi"
                             />
 
-                            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                                 Jenjang
                             </p>
 
@@ -699,7 +699,7 @@ export default function Dashboard({
                                 ))}
                             </div>
 
-                            <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="mt-6 mb-2 text-xs font-semibold tracking-wide text-slate-400 uppercase">
                                 Akreditasi
                             </p>
 
@@ -745,7 +745,7 @@ export default function Dashboard({
                 <div className="relative grid gap-4 lg:grid-cols-3">
                     <Reveal>
                         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-indigo-950 to-indigo-900 p-6 text-white shadow-xl shadow-indigo-950/20">
-                            <Blob className="-right-12 -top-12 h-48 w-48 bg-gradient-to-br from-teal-400/30 to-emerald-300/10" />
+                            <Blob className="-top-12 -right-12 h-48 w-48 bg-gradient-to-br from-teal-400/30 to-emerald-300/10" />
                             <Blob className="-bottom-16 -left-12 h-48 w-48 bg-gradient-to-br from-indigo-500/40 to-sky-400/20" />
 
                             <div className="relative">
@@ -753,7 +753,7 @@ export default function Dashboard({
                                     Statistik di website
                                 </h2>
                                 <p className="mt-0.5 text-sm text-indigo-200">
-                                    {counts.stats.active} dari{" "}
+                                    {counts.stats.active} dari{' '}
                                     {counts.stats.total} statistik aktif
                                 </p>
 
@@ -786,7 +786,7 @@ export default function Dashboard({
                             {latestTestimonials.length === 0 ? (
                                 <p className={mutedCls}>Belum ada testimoni.</p>
                             ) : (
-                                <div className="max-h-[420px] overflow-y-auto pr-2 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-indigo-200 dark:scrollbar-thumb-indigo-500/30">
+                                <div className="max-h-[420px] scrollbar-thin scrollbar-thumb-indigo-200 scrollbar-track-transparent overflow-y-auto pr-2 dark:scrollbar-thumb-indigo-500/30">
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         {latestTestimonials.map((t) => (
                                             <figure
@@ -841,7 +841,7 @@ export default function Dashboard({
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: "Dashboard",
+            title: 'Dashboard',
             href: dashboard(),
         },
     ],

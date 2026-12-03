@@ -12,12 +12,16 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Mews\Purifier\Facades\Purifier;
 
 class ProgramController extends Controller
 {
     public const DEGREES = ['D3', 'D4', 'S1', 'S2', 'S3'];
 
     public const ACCREDITATIONS = ['Unggul', 'Baik Sekali', 'Baik'];
+
+    /** Tag HTML yang boleh disimpan dari editor ikhtisar. */
+    private const ALLOWED_HTML = 'p,br,strong,em,s,u,h2,h3,ul,ol,li,a[href],blockquote,code,pre,hr';
 
     /** Kolom daftar teks sederhana (array of string). */
     private const LIST_FIELDS = [
@@ -56,9 +60,9 @@ class ProgramController extends Controller
 
         return Inertia::render('programs/index', [
             'programs' => $programs,
-            'filters'  => $request->only('search'),
-            'options'  => [
-                'degrees'        => self::DEGREES,
+            'filters' => $request->only('search'),
+            'options' => [
+                'degrees' => self::DEGREES,
                 'accreditations' => self::ACCREDITATIONS,
             ],
         ]);
@@ -66,6 +70,9 @@ class ProgramController extends Controller
 
     public function show(Program $program): Response
     {
+        // prodi nonaktif tidak boleh dibuka dari halaman publik
+        abort_unless($program->is_active, 404);
+
         return Inertia::render('detail-prodi', [
             'program' => [
                 'id' => $program->id,
@@ -105,7 +112,6 @@ class ProgramController extends Controller
             ],
         ]);
     }
-
 
     public function store(Request $request): RedirectResponse
     {
@@ -186,87 +192,106 @@ class ProgramController extends Controller
         $listRules = ['nullable', 'array', 'max:30'];
 
         $data = $request->validate([
-            'name'          => ['required', 'string', 'max:255'],
-            'slug'          => [
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => [
                 'nullable',
                 'string',
                 'max:255',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique('programs', 'slug')->ignore($program?->id),
             ],
-            'degree'        => ['required', Rule::in(self::DEGREES)],
+            'degree' => ['required', Rule::in(self::DEGREES)],
             'accreditation' => ['required', Rule::in(self::ACCREDITATIONS)],
-            'description'   => ['required', 'string', 'max:5000'],
-            'hero_image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'overview'      => ['nullable', 'string', 'max:10000'],
-            'vision'        => ['nullable', 'string', 'max:5000'],
-            'duration'      => ['nullable', 'string', 'max:30'],
-            'credits'       => ['nullable', 'integer', 'min:0', 'max:400'],
+            'description' => ['required', 'string', 'max:5000'],
+            'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            // batas lebih longgar karena tag HTML ikut terhitung
+            'overview' => ['nullable', 'string', 'max:20000'],
+            'vision' => ['nullable', 'string', 'max:5000'],
+            'duration' => ['nullable', 'string', 'max:30'],
+            'credits' => ['nullable', 'integer', 'min:0', 'max:400'],
 
-            'head_name'     => ['nullable', 'string', 'max:255'],
-            'head_title'    => ['nullable', 'string', 'max:255'],
-            'head_photo'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'head_name' => ['nullable', 'string', 'max:255'],
+            'head_title' => ['nullable', 'string', 'max:255'],
+            'head_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
-            'competencies'             => $listRules,
-            'competencies.*'           => ['required', 'string', 'max:500'],
-            'career_prospects'         => $listRules,
-            'career_prospects.*'       => ['required', 'string', 'max:500'],
-            'facilities'               => $listRules,
-            'facilities.*'             => ['required', 'string', 'max:500'],
-            'admission_requirements'   => $listRules,
+            'competencies' => $listRules,
+            'competencies.*' => ['required', 'string', 'max:500'],
+            'career_prospects' => $listRules,
+            'career_prospects.*' => ['required', 'string', 'max:500'],
+            'facilities' => $listRules,
+            'facilities.*' => ['required', 'string', 'max:500'],
+            'admission_requirements' => $listRules,
             'admission_requirements.*' => ['required', 'string', 'max:500'],
 
-            'curriculum'                 => ['nullable', 'array', 'max:20'],
-            'curriculum.*.semester'      => ['required', 'string', 'max:100'],
-            'curriculum.*.courses'       => ['nullable', 'array', 'max:30'],
-            'curriculum.*.courses.*'     => ['required', 'string', 'max:255'],
+            'curriculum' => ['nullable', 'array', 'max:20'],
+            'curriculum.*.semester' => ['required', 'string', 'max:100'],
+            'curriculum.*.courses' => ['nullable', 'array', 'max:30'],
+            'curriculum.*.courses.*' => ['required', 'string', 'max:255'],
 
             'contact_email' => ['nullable', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:30'],
 
             'student_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'sort_order'    => ['nullable', 'integer', 'min:0', 'max:65535'],
-            'is_active'     => ['required', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'is_active' => ['required', 'boolean'],
         ], [
             'slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung (contoh: teknik-informatika).',
         ], [
-            'name'                       => 'nama program studi',
-            'slug'                       => 'slug',
-            'degree'                     => 'jenjang',
-            'accreditation'              => 'akreditasi',
-            'description'                => 'deskripsi',
-            'hero_image'                 => 'gambar hero',
-            'overview'                   => 'ikhtisar',
-            'vision'                     => 'visi',
-            'duration'                   => 'lama studi',
-            'credits'                    => 'total SKS',
-            'head_name'                  => 'nama ketua program studi',
-            'head_title'                 => 'jabatan',
-            'head_photo'                 => 'foto ketua program studi',
-            'competencies'               => 'kompetensi lulusan',
-            'competencies.*'             => 'kompetensi lulusan',
-            'career_prospects'           => 'prospek karier',
-            'career_prospects.*'         => 'prospek karier',
-            'facilities'                 => 'fasilitas',
-            'facilities.*'               => 'fasilitas',
-            'admission_requirements'     => 'persyaratan penerimaan',
-            'admission_requirements.*'   => 'persyaratan penerimaan',
-            'curriculum'                 => 'kurikulum',
-            'curriculum.*.semester'      => 'nama semester',
-            'curriculum.*.courses'       => 'mata kuliah',
-            'curriculum.*.courses.*'     => 'mata kuliah',
-            'contact_email'              => 'email kontak',
-            'contact_phone'              => 'telepon kontak',
-            'student_count'              => 'jumlah mahasiswa',
-            'sort_order'                 => 'urutan',
-            'is_active'                  => 'status',
+            'name' => 'nama program studi',
+            'slug' => 'slug',
+            'degree' => 'jenjang',
+            'accreditation' => 'akreditasi',
+            'description' => 'deskripsi',
+            'hero_image' => 'gambar hero',
+            'overview' => 'ikhtisar',
+            'vision' => 'visi',
+            'duration' => 'lama studi',
+            'credits' => 'total SKS',
+            'head_name' => 'nama ketua program studi',
+            'head_title' => 'jabatan',
+            'head_photo' => 'foto ketua program studi',
+            'competencies' => 'kompetensi lulusan',
+            'competencies.*' => 'kompetensi lulusan',
+            'career_prospects' => 'prospek karier',
+            'career_prospects.*' => 'prospek karier',
+            'facilities' => 'fasilitas',
+            'facilities.*' => 'fasilitas',
+            'admission_requirements' => 'persyaratan penerimaan',
+            'admission_requirements.*' => 'persyaratan penerimaan',
+            'curriculum' => 'kurikulum',
+            'curriculum.*.semester' => 'nama semester',
+            'curriculum.*.courses' => 'mata kuliah',
+            'curriculum.*.courses.*' => 'mata kuliah',
+            'contact_email' => 'email kontak',
+            'contact_phone' => 'telepon kontak',
+            'student_count' => 'jumlah mahasiswa',
+            'sort_order' => 'urutan',
+            'is_active' => 'status',
         ]);
 
         $data['student_count'] = $data['student_count'] ?? 0;
-        $data['sort_order']    = $data['sort_order'] ?? 0;
-        $data['slug']          = $data['slug'] ?? null;
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+        $data['slug'] = $data['slug'] ?? null;
+
+        if (array_key_exists('overview', $data)) {
+            $data['overview'] = $this->cleanHtml($data['overview']);
+        }
 
         return $data;
+    }
+
+    /**
+     * Buang tag & atribut berbahaya dari HTML editor. Isi kosong disimpan sebagai null.
+     */
+    private function cleanHtml(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+
+        $clean = Purifier::clean($html, ['HTML.Allowed' => self::ALLOWED_HTML]);
+
+        return trim(strip_tags($clean)) === '' ? null : $clean;
     }
 
     /**
@@ -303,7 +328,7 @@ class ProgramController extends Controller
             }
 
             $semester = is_string($item['semester'] ?? null) ? trim($item['semester']) : '';
-            $courses  = $this->cleanList($item['courses'] ?? []);
+            $courses = $this->cleanList($item['courses'] ?? []);
 
             if ($semester === '' && $courses === []) {
                 continue;
@@ -319,7 +344,7 @@ class ProgramController extends Controller
     {
         $base = Str::slug($name) ?: 'prodi';
         $slug = $base;
-        $i    = 2;
+        $i = 2;
 
         while (Program::where('slug', $slug)->exists()) {
             $slug = "{$base}-{$i}";

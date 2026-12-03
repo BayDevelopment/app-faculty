@@ -1,23 +1,23 @@
-import { Form, Head } from "@inertiajs/react";
-import type { ReactNode } from "react";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Spinner } from "@/components/ui/spinner";
-import AuthSplitLayout from "@/layouts/auth-split-layout";
-import { store } from "@/routes/password/confirm";
+import { Form, Head } from '@inertiajs/react';
+import type { ReactNode } from 'react';
+import InputError from '@/components/input-error';
+import PasswordInput from '@/components/password-input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import AuthSplitLayout from '@/layouts/auth-split-layout';
+import { store } from '@/routes/password/confirm';
 
 /** Gaya kolom isian, sama dengan halaman login. */
 const fieldClass =
-    "h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100";
+    'h-12 rounded-xl border-slate-200 bg-slate-50 text-base text-slate-800 placeholder:text-slate-400 focus-visible:border-indigo-400 focus-visible:bg-white focus-visible:ring-indigo-100';
 
 export default function ConfirmPassword() {
     return (
         <>
             <Head title="Konfirmasi kata sandi" />
 
-            <Form {...store.form()} resetOnSuccess={["password"]}>
+            <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">

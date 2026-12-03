@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-
 Route::get('/prodi/{program:slug}', [ProgramController::class, 'show'])
     ->name('prodi.show');
 
@@ -62,4 +61,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->except(['create', 'show', 'edit']);
 });
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

@@ -44,7 +44,7 @@ class Testimonial extends Model
 
             return str_starts_with($value, 'http')
                 ? $value
-                : '/storage/' . ltrim($value, '/');
+                : '/storage/'.ltrim($value, '/');
         });
     }
 }

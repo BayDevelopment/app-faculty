@@ -1,23 +1,23 @@
 // resources/js/pages/users/index.tsx
-import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import Swal from "sweetalert2";
-import Blob from "@/components/blob";
-import Reveal from "@/components/reveal";
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Eye, EyeOff, Pencil, Plus, Search, Trash2, Users } from 'lucide-react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import Swal from 'sweetalert2';
+import Blob from '@/components/blob';
+import Reveal from '@/components/reveal';
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
 /* ------------------------------------------------------------------ */
 
-type UserStatus = "active" | "non-active";
+type UserStatus = 'active' | 'non-active';
 
 type UserRow = {
     id: number;
@@ -49,11 +49,11 @@ type UserForm = {
 };
 
 const emptyForm: UserForm = {
-    name: "",
-    email: "",
-    password: "",
-    password_confirmation: "",
-    status: "active",
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+    status: 'active',
 };
 
 /* ------------------------------------------------------------------ */
@@ -61,28 +61,28 @@ const emptyForm: UserForm = {
 /* ------------------------------------------------------------------ */
 
 const card =
-    "h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
-const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
-const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
-const bodyCls = "text-slate-600 dark:text-slate-300";
+    'h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
+const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
+const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
+const bodyCls = 'text-slate-600 dark:text-slate-300';
 
 const inputCls =
-    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500";
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500';
 const btnPrimary =
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+    'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60';
 const btnGhost =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10";
+    'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10';
 
 const esc = (v: string) =>
     v.replace(
         /[&<>"']/g,
         (c) =>
             ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;",
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
             })[c] as string,
     );
 
@@ -90,22 +90,22 @@ const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 const swalDeleteClass = {
-    container: "backdrop-blur-sm!",
-    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
-    icon: "size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!",
-    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
+    container: 'backdrop-blur-sm!',
+    popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
+    icon: 'size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!',
+    title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
     htmlContainer:
-        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
-    actions: "w-full! gap-3!",
+        'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
+    actions: 'w-full! gap-3!',
     confirmButton:
-        "rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!",
+        'rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!',
     cancelButton:
-        "rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!",
+        'rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!',
 };
 
 const swalToastClass = {
-    popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
-    title: "text-sm! font-semibold!",
+    popup: 'rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!',
+    title: 'text-sm! font-semibold!',
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -116,13 +116,13 @@ const initials = (name: string) =>
         .filter(Boolean)
         .slice(0, 2)
         .map((w) => w[0].toUpperCase())
-        .join("");
+        .join('');
 
 const formatDate = (d: string) =>
-    new Date(d).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
+    new Date(d).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
     });
 
 /* ------------------------------------------------------------------ */
@@ -133,7 +133,7 @@ function Field({
     label,
     error,
     required,
-    className = "",
+    className = '',
     children,
 }: {
     label: string;
@@ -172,7 +172,7 @@ function PasswordInput({
     return (
         <div className="relative">
             <input
-                type={visible ? "text" : "password"}
+                type={visible ? 'text' : 'password'}
                 autoComplete="new-password"
                 className={`${inputCls} pr-11`}
                 value={value}
@@ -182,13 +182,13 @@ function PasswordInput({
             <button
                 type="button"
                 tabIndex={-1}
-                title={visible ? "Sembunyikan password" : "Tampilkan password"}
+                title={visible ? 'Sembunyikan password' : 'Tampilkan password'}
                 aria-label={
-                    visible ? "Sembunyikan password" : "Tampilkan password"
+                    visible ? 'Sembunyikan password' : 'Tampilkan password'
                 }
                 aria-pressed={visible}
                 onClick={() => setVisible((v) => !v)}
-                className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-white"
+                className="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-indigo-700 dark:hover:bg-white/10 dark:hover:text-white"
             >
                 {visible ? (
                     <EyeOff className="h-4 w-4" />
@@ -209,10 +209,10 @@ function Pagination({ links }: { links: PaginationLink[] }) {
         <nav className="flex flex-wrap items-center gap-1.5">
             {links.map((link, i) => {
                 const label = link.label
-                    .replace("&laquo; Previous", "Sebelumnya")
-                    .replace("Next &raquo;", "Berikutnya");
+                    .replace('&laquo; Previous', 'Sebelumnya')
+                    .replace('Next &raquo;', 'Berikutnya');
                 const base =
-                    "rounded-xl border px-3.5 py-2 text-sm font-semibold transition";
+                    'rounded-xl border px-3.5 py-2 text-sm font-semibold transition';
 
                 if (!link.url) {
                     return (
@@ -233,8 +233,8 @@ function Pagination({ links }: { links: PaginationLink[] }) {
                         preserveState
                         className={`${base} ${
                             link.active
-                                ? "border-indigo-700 bg-indigo-700 text-white"
-                                : "border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
+                                ? 'border-indigo-700 bg-indigo-700 text-white'
+                                : 'border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
                         }`}
                     >
                         {label}
@@ -259,7 +259,7 @@ export default function UserIndex({ users, filters }: Props) {
 
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<UserRow | null>(null);
-    const [search, setSearch] = useState(filters.search ?? "");
+    const [search, setSearch] = useState(filters.search ?? '');
 
     const form = useForm<UserForm>(emptyForm);
     const errors = form.errors as Record<string, string>;
@@ -274,13 +274,13 @@ export default function UserIndex({ users, filters }: Props) {
 
         Swal.mixin({
             toast: true,
-            position: "top-end",
+            position: 'top-end',
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,
             customClass: swalToastClass,
         }).fire({
-            icon: flash?.success ? "success" : "error",
+            icon: flash?.success ? 'success' : 'error',
             title: message,
         });
     }, [flash?.success, flash?.error]);
@@ -299,8 +299,8 @@ export default function UserIndex({ users, filters }: Props) {
         form.setData({
             name: u.name,
             email: u.email,
-            password: "",
-            password_confirmation: "",
+            password: '',
+            password_confirmation: '',
             status: u.status,
         });
         setOpen(true);
@@ -323,7 +323,7 @@ export default function UserIndex({ users, filters }: Props) {
         if (editing) {
             form.put(`/users/${editing.id}`, options);
         } else {
-            form.post("/users", options);
+            form.post('/users', options);
         }
     };
 
@@ -331,24 +331,24 @@ export default function UserIndex({ users, filters }: Props) {
     const toggleStatus = (u: UserRow) =>
         router.put(
             `/users/${u.id}`,
-            { status: u.status === "active" ? "non-active" : "active" },
+            { status: u.status === 'active' ? 'non-active' : 'active' },
             { preserveScroll: true },
         );
 
     /* ---------- Hapus ---------- */
     const confirmDelete = (u: UserRow) => {
         Swal.fire({
-            icon: "warning",
+            icon: 'warning',
             iconHtml: trashIcon,
-            title: "Hapus pengguna ini?",
+            title: 'Hapus pengguna ini?',
             html: `Akun <b class="text-indigo-950 dark:text-white">${esc(u.name)}</b> (${esc(u.email)}) akan dihapus permanen dan tidak dapat dikembalikan.`,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus",
-            cancelButtonText: "Batal",
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal',
             reverseButtons: true,
             focusCancel: true,
             buttonsStyling: false,
-            backdrop: "rgba(30, 27, 75, 0.55)",
+            backdrop: 'rgba(30, 27, 75, 0.55)',
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
@@ -361,15 +361,15 @@ export default function UserIndex({ users, filters }: Props) {
     const submitSearch = (e: FormEvent) => {
         e.preventDefault();
         router.get(
-            "/users",
+            '/users',
             { search: search || undefined },
             { preserveState: true, replace: true },
         );
     };
 
     const resetSearch = () => {
-        setSearch("");
-        router.get("/users", {}, { preserveState: true, replace: true });
+        setSearch('');
+        router.get('/users', {}, { preserveState: true, replace: true });
     };
 
     /* ---------------------------------------------------------------- */
@@ -378,13 +378,13 @@ export default function UserIndex({ users, filters }: Props) {
             <Head title="Data Pengguna" />
 
             <div className="relative flex h-full flex-1 flex-col gap-6 overflow-hidden rounded-xl p-4 md:p-6">
-                <Blob className="-left-24 top-40 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
-                <Blob className="-right-24 top-[28rem] h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
+                <Blob className="top-40 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-300/40 to-sky-200/30 dark:from-indigo-500/15 dark:to-sky-400/5" />
+                <Blob className="top-[28rem] -right-24 h-96 w-96 bg-gradient-to-br from-teal-200/50 to-emerald-100/30 dark:from-teal-400/10 dark:to-emerald-300/5" />
 
                 {/* ============ BANNER ============ */}
                 <Reveal className="relative">
                     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-teal-500 p-7 text-white shadow-xl shadow-indigo-600/20 sm:p-8">
-                        <Blob className="-right-16 -top-20 h-72 w-72 bg-white/15" />
+                        <Blob className="-top-20 -right-16 h-72 w-72 bg-white/15" />
                         <Blob className="-bottom-24 left-1/4 h-64 w-64 bg-amber-200/20" />
 
                         <div className="relative flex flex-wrap items-center justify-between gap-5">
@@ -393,7 +393,7 @@ export default function UserIndex({ users, filters }: Props) {
                                     <span className="h-2 w-2 rounded-full bg-teal-300" />
                                     {users.total} pengguna terdaftar
                                 </p>
-                                <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                                <h1 className="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                     Data Pengguna
                                 </h1>
                                 <p className="mt-2 text-base leading-relaxed text-indigo-100">
@@ -416,7 +416,7 @@ export default function UserIndex({ users, filters }: Props) {
 
                 {/* ============ TABEL ============ */}
                 <Reveal delay={stagger(1)} className="relative">
-                    <section className={`${card} !p-0 overflow-hidden`}>
+                    <section className={`${card} overflow-hidden !p-0`}>
                         <form
                             onSubmit={submitSearch}
                             className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5 dark:border-white/10"
@@ -426,13 +426,13 @@ export default function UserIndex({ users, filters }: Props) {
                                 <p className={mutedCls}>
                                     {users.total > 0
                                         ? `Menampilkan ${users.from}–${users.to} dari ${users.total} data`
-                                        : "Belum ada data"}
+                                        : 'Belum ada data'}
                                 </p>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
                                 <div className="relative w-full sm:w-72">
-                                    <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                                    <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                                     <input
                                         value={search}
                                         onChange={(e) =>
@@ -459,7 +459,7 @@ export default function UserIndex({ users, filters }: Props) {
 
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-white/[0.04] dark:text-slate-400">
+                                <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-white/[0.04] dark:text-slate-400">
                                     <tr>
                                         <th className="w-14 px-5 py-3">No</th>
                                         <th className="px-5 py-3">Pengguna</th>
@@ -487,8 +487,8 @@ export default function UserIndex({ users, filters }: Props) {
                                                     </span>
                                                     <p className={mutedCls}>
                                                         {filters.search
-                                                            ? "Data tidak ditemukan."
-                                                            : "Belum ada data pengguna."}
+                                                            ? 'Data tidak ditemukan.'
+                                                            : 'Belum ada data pengguna.'}
                                                     </p>
                                                 </div>
                                             </td>
@@ -538,22 +538,22 @@ export default function UserIndex({ users, filters }: Props) {
                                                         disabled={isMe}
                                                         title={
                                                             isMe
-                                                                ? "Tidak bisa mengubah status akun sendiri"
-                                                                : "Klik untuk mengubah status"
+                                                                ? 'Tidak bisa mengubah status akun sendiri'
+                                                                : 'Klik untuk mengubah status'
                                                         }
                                                         onClick={() =>
                                                             toggleStatus(u)
                                                         }
                                                         className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:cursor-not-allowed ${
                                                             u.status ===
-                                                            "active"
-                                                                ? "bg-teal-100 text-teal-700 enabled:hover:bg-teal-200 dark:bg-teal-500/20 dark:text-teal-300 dark:enabled:hover:bg-teal-500/30"
-                                                                : "bg-slate-100 text-slate-500 enabled:hover:bg-slate-200 dark:bg-white/10 dark:text-slate-400 dark:enabled:hover:bg-white/15"
+                                                            'active'
+                                                                ? 'bg-teal-100 text-teal-700 enabled:hover:bg-teal-200 dark:bg-teal-500/20 dark:text-teal-300 dark:enabled:hover:bg-teal-500/30'
+                                                                : 'bg-slate-100 text-slate-500 enabled:hover:bg-slate-200 dark:bg-white/10 dark:text-slate-400 dark:enabled:hover:bg-white/15'
                                                         }`}
                                                     >
-                                                        {u.status === "active"
-                                                            ? "Aktif"
-                                                            : "Nonaktif"}
+                                                        {u.status === 'active'
+                                                            ? 'Aktif'
+                                                            : 'Nonaktif'}
                                                     </button>
                                                 </td>
                                                 <td
@@ -577,8 +577,8 @@ export default function UserIndex({ users, filters }: Props) {
                                                             type="button"
                                                             title={
                                                                 isMe
-                                                                    ? "Tidak bisa menghapus akun sendiri"
-                                                                    : "Hapus"
+                                                                    ? 'Tidak bisa menghapus akun sendiri'
+                                                                    : 'Hapus'
                                                             }
                                                             disabled={isMe}
                                                             onClick={() =>
@@ -617,12 +617,12 @@ export default function UserIndex({ users, filters }: Props) {
                 >
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
-                            {editing ? "Edit Pengguna" : "Tambah Pengguna"}
+                            {editing ? 'Edit Pengguna' : 'Tambah Pengguna'}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
                             {editing
-                                ? "Perbarui data akun lalu simpan perubahan."
-                                : "Lengkapi data akun baru di bawah ini."}
+                                ? 'Perbarui data akun lalu simpan perubahan.'
+                                : 'Lengkapi data akun baru di bawah ini.'}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -633,7 +633,7 @@ export default function UserIndex({ users, filters }: Props) {
                                 value={form.data.name}
                                 placeholder="Contoh: Budi Santoso"
                                 onChange={(e) =>
-                                    form.setData("name", e.target.value)
+                                    form.setData('name', e.target.value)
                                 }
                             />
                         </Field>
@@ -645,7 +645,7 @@ export default function UserIndex({ users, filters }: Props) {
                                 value={form.data.email}
                                 placeholder="Contoh: budi@alkhairiyah.ac.id"
                                 onChange={(e) =>
-                                    form.setData("email", e.target.value)
+                                    form.setData('email', e.target.value)
                                 }
                             />
                         </Field>
@@ -660,7 +660,7 @@ export default function UserIndex({ users, filters }: Props) {
                                     value={form.data.password}
                                     placeholder="Minimal 8 karakter"
                                     onChange={(v) =>
-                                        form.setData("password", v)
+                                        form.setData('password', v)
                                     }
                                 />
                             </Field>
@@ -672,7 +672,7 @@ export default function UserIndex({ users, filters }: Props) {
                                     value={form.data.password_confirmation}
                                     placeholder="Ulangi password"
                                     onChange={(v) =>
-                                        form.setData("password_confirmation", v)
+                                        form.setData('password_confirmation', v)
                                     }
                                 />
                             </Field>
@@ -690,7 +690,7 @@ export default function UserIndex({ users, filters }: Props) {
                                 disabled={editing?.id === myId}
                                 onChange={(e) =>
                                     form.setData(
-                                        "status",
+                                        'status',
                                         e.target.value as UserStatus,
                                     )
                                 }
@@ -718,10 +718,10 @@ export default function UserIndex({ users, filters }: Props) {
                                 className={btnPrimary}
                             >
                                 {form.processing
-                                    ? "Menyimpan..."
+                                    ? 'Menyimpan...'
                                     : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                      ? 'Simpan perubahan'
+                                      : 'Simpan'}
                             </button>
                         </div>
                     </form>
@@ -734,8 +734,8 @@ export default function UserIndex({ users, filters }: Props) {
 UserIndex.layout = {
     breadcrumbs: [
         {
-            title: "Pengguna",
-            href: "/users",
+            title: 'Pengguna',
+            href: '/users',
         },
     ],
 };

@@ -1,4 +1,4 @@
-import { usePage } from "@inertiajs/react";
+import { usePage } from '@inertiajs/react';
 
 type Faculty = {
     name: string;
@@ -12,8 +12,8 @@ type PageProps = {
 export default function AppLogo() {
     const { faculty } = usePage<PageProps>().props;
 
-    const facultyName = faculty?.name ?? "Fakultas Teknik";
-    const universityName = faculty?.university ?? "Universitas Al-Khairiyah";
+    const facultyName = faculty?.name ?? 'Fakultas Teknik';
+    const universityName = faculty?.university ?? 'Universitas Al-Khairiyah';
 
     return (
         <>

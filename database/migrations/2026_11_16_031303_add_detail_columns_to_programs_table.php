@@ -48,7 +48,7 @@ return new class extends Migration
             'admission_requirements',
             'contact_email',
             'contact_phone',
-        ], fn(string $column) => Schema::hasColumn('programs', $column));
+        ], fn (string $column) => Schema::hasColumn('programs', $column));
 
         if ($columns) {
             Schema::table('programs', function (Blueprint $table) use ($columns) {
