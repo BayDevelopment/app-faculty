@@ -1,7 +1,7 @@
 // resources/js/pages/testimonial/index.tsx
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import {
     Bold,
     ImageOff,
@@ -11,7 +11,8 @@ import {
     Plus,
     Search,
     Trash2,
-} from 'lucide-react';
+    Underline,
+} from "lucide-react";
 import {
     useEffect,
     useRef,
@@ -19,24 +20,24 @@ import {
     type FormEvent,
     type ReactNode,
     type RefObject,
-} from 'react';
-import Swal from 'sweetalert2';
-import Blob from '@/components/blob';
-import Reveal from '@/components/reveal';
+} from "react";
+import Swal from "sweetalert2";
+import Blob from "@/components/blob";
+import Reveal from "@/components/reveal";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 
 /* ------------------------------------------------------------------ */
 /*  KONFIGURASI                                                         */
 /* ------------------------------------------------------------------ */
 
 /** Sesuai Route::resource('testimonial', ...) di routes/web.php. */
-const BASE_URL = '/testimonial';
+const BASE_URL = "/testimonial";
 const QUOTE_MAX = 1000;
 
 /* ------------------------------------------------------------------ */
@@ -82,13 +83,13 @@ type TestimonialForm = {
 };
 
 const emptyForm: TestimonialForm = {
-    name: '',
-    batch: '',
-    job: '',
-    company: '',
-    quote: '',
+    name: "",
+    batch: "",
+    job: "",
+    company: "",
+    quote: "",
     photo: null,
-    sort_order: '0',
+    sort_order: "0",
     is_active: true,
 };
 
@@ -98,83 +99,83 @@ const emptyForm: TestimonialForm = {
 /* ------------------------------------------------------------------ */
 
 const card =
-    'h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
-const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
-const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
-const bodyCls = 'text-slate-600 dark:text-slate-300';
+    "h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
+const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
+const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
+const bodyCls = "text-slate-600 dark:text-slate-300";
 
 const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500';
+    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500";
 const fileCls = `${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 dark:file:bg-indigo-500/20 dark:file:text-indigo-300`;
 const btnPrimary =
-    'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60';
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
 const btnGhost =
-    'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10';
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10";
 
 const esc = (v: string) =>
     v.replace(
         /[&<>"']/g,
         (c) =>
             ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;',
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
             })[c] as string,
     );
 
 /** Hilangkan tag HTML untuk preview di tabel. */
 const stripHtml = (html: string) =>
     html
-        .replace(/<\/p>\s*<p>/gi, ' ')
-        .replace(/<br\s*\/?>/gi, ' ')
-        .replace(/<[^>]*>/g, '')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
+        .replace(/<\/p>\s*<p>/gi, " ")
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
         .replace(/&#39;/g, "'")
-        .replace(/&amp;/g, '&')
+        .replace(/&amp;/g, "&")
         .trim();
 
 /** Data lama (teks biasa) diubah jadi <p> agar paragrafnya terbaca di editor. */
 const toEditorHtml = (value: string) => {
     if (!value.trim()) {
-        return '';
+        return "";
     }
 
-    if (/<\/?(p|br|strong|em)\b/i.test(value)) {
+    if (/<\/?(p|br|strong|em|u)\b/i.test(value)) {
         return value;
     }
 
     return value
         .split(/\n+/)
-        .filter((line) => line.trim() !== '')
+        .filter((line) => line.trim() !== "")
         .map((line) => `<p>${esc(line)}</p>`)
-        .join('');
+        .join("");
 };
 
 const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 const swalDeleteClass = {
-    container: 'backdrop-blur-sm!',
-    popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
-    icon: 'size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!',
-    title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
+    container: "backdrop-blur-sm!",
+    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
+    icon: "size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!",
+    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
     htmlContainer:
-        'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
-    actions: 'w-full! gap-3!',
+        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
+    actions: "w-full! gap-3!",
     confirmButton:
-        'rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!',
+        "rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!",
     cancelButton:
-        'rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!',
+        "rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!",
 };
 
 const swalToastClass = {
-    popup: 'rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!',
-    title: 'text-sm! font-semibold!',
+    popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
+    title: "text-sm! font-semibold!",
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -183,18 +184,18 @@ const stagger = (i: number, cols = 3) => (i % cols) * 110;
 /*  KOMPONEN KECIL                                                      */
 /* ------------------------------------------------------------------ */
 
-type PillColor = 'indigo' | 'teal' | 'amber' | 'slate';
+type PillColor = "indigo" | "teal" | "amber" | "slate";
 
 const pillMap: Record<PillColor, string> = {
-    indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
-    teal: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
-    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
-    slate: 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
+    indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+    teal: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
+    amber: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+    slate: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
 };
 
 function Pill({
     children,
-    color = 'indigo',
+    color = "indigo",
 }: {
     children: ReactNode;
     color?: PillColor;
@@ -213,7 +214,7 @@ function Field({
     error,
     required,
     hint,
-    className = '',
+    className = "",
     children,
 }: {
     label: string;
@@ -267,8 +268,8 @@ function ToolbarButton({
             onClick={onClick}
             className={`grid h-8 w-8 place-items-center rounded-lg transition ${
                 active
-                    ? 'bg-indigo-700 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10'
+                    ? "bg-indigo-700 text-white"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
             }`}
         >
             {children}
@@ -303,26 +304,26 @@ function RichTextEditor({
                 codeBlock: false,
                 horizontalRule: false,
                 strike: false,
-                underline: false,
                 link: false,
             }),
         ],
         content: value,
         editorProps: {
             attributes: {
-                class: 'min-h-[140px] px-3.5 py-2.5 text-sm text-slate-800 outline-none dark:text-white [&_p]:mb-3 [&_p:last-child]:mb-0',
+                class: "min-h-[140px] px-3.5 py-2.5 text-sm text-slate-800 outline-none dark:text-white [&_p]:mb-3 [&_p:last-child]:mb-0",
             },
         },
         onUpdate: ({ editor }) => {
-            onChange(editor.isEmpty ? '' : editor.getHTML());
+            onChange(editor.isEmpty ? "" : editor.getHTML());
         },
     });
 
     const state = useEditorState({
         editor,
         selector: ({ editor }) => ({
-            bold: editor?.isActive('bold') ?? false,
-            italic: editor?.isActive('italic') ?? false,
+            bold: editor?.isActive("bold") ?? false,
+            italic: editor?.isActive("italic") ?? false,
+            underline: editor?.isActive("underline") ?? false,
             length: editor?.getText().length ?? 0,
         }),
     });
@@ -337,8 +338,8 @@ function RichTextEditor({
         <div
             className={`overflow-hidden rounded-xl border bg-white transition focus-within:ring-4 dark:bg-white/[0.04] ${
                 invalid
-                    ? 'border-rose-400 focus-within:border-rose-500 focus-within:ring-rose-500/15'
-                    : 'border-slate-200 focus-within:border-indigo-500 focus-within:ring-indigo-500/15 dark:border-white/10'
+                    ? "border-rose-400 focus-within:border-rose-500 focus-within:ring-rose-500/15"
+                    : "border-slate-200 focus-within:border-indigo-500 focus-within:ring-indigo-500/15 dark:border-white/10"
             }`}
         >
             <div className="flex items-center gap-1 border-b border-slate-200 p-1.5 dark:border-white/10">
@@ -356,11 +357,20 @@ function RichTextEditor({
                 >
                     <Italic className="h-4 w-4" />
                 </ToolbarButton>
+                <ToolbarButton
+                    title="Garis bawah (Ctrl+U)"
+                    active={state?.underline ?? false}
+                    onClick={() =>
+                        editor.chain().focus().toggleUnderline().run()
+                    }
+                >
+                    <Underline className="h-4 w-4" />
+                </ToolbarButton>
                 <span
                     className={`ml-auto pr-2 text-xs tabular-nums ${
                         length > QUOTE_MAX
-                            ? 'font-semibold text-rose-600 dark:text-rose-400'
-                            : 'text-slate-400'
+                            ? "font-semibold text-rose-600 dark:text-rose-400"
+                            : "text-slate-400"
                     }`}
                 >
                     {length}/{QUOTE_MAX}
@@ -437,14 +447,14 @@ function Avatar({ src, name }: { src: string | null; name: string }) {
         .filter(Boolean)
         .slice(0, 2)
         .map((w) => w[0].toUpperCase())
-        .join('');
+        .join("");
 
     return (
         <span
             title="Belum ada foto"
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-indigo-100 text-sm font-bold text-indigo-700 ring-4 ring-indigo-50 dark:bg-indigo-500/20 dark:text-indigo-300 dark:ring-indigo-500/10"
         >
-            {initials || '?'}
+            {initials || "?"}
         </span>
     );
 }
@@ -458,10 +468,10 @@ function Pagination({ links }: { links: PaginationLink[] }) {
         <nav className="flex flex-wrap items-center gap-1.5">
             {links.map((link, i) => {
                 const label = link.label
-                    .replace('&laquo; Previous', 'Sebelumnya')
-                    .replace('Next &raquo;', 'Berikutnya');
+                    .replace("&laquo; Previous", "Sebelumnya")
+                    .replace("Next &raquo;", "Berikutnya");
                 const base =
-                    'rounded-xl border px-3.5 py-2 text-sm font-semibold transition';
+                    "rounded-xl border px-3.5 py-2 text-sm font-semibold transition";
 
                 if (!link.url) {
                     return (
@@ -482,8 +492,8 @@ function Pagination({ links }: { links: PaginationLink[] }) {
                         preserveState
                         className={`${base} ${
                             link.active
-                                ? 'border-indigo-700 bg-indigo-700 text-white'
-                                : 'border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
+                                ? "border-indigo-700 bg-indigo-700 text-white"
+                                : "border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
                         }`}
                     >
                         {label}
@@ -506,7 +516,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Testimonial | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    const [search, setSearch] = useState(filters.search ?? '');
+    const [search, setSearch] = useState(filters.search ?? "");
     const photoRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<TestimonialForm>(emptyForm);
@@ -522,13 +532,13 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
 
         Swal.mixin({
             toast: true,
-            position: 'top-end',
+            position: "top-end",
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,
             customClass: swalToastClass,
         }).fire({
-            icon: flash?.success ? 'success' : 'error',
+            icon: flash?.success ? "success" : "error",
             title: message,
         });
     }, [flash?.success, flash?.error]);
@@ -536,7 +546,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
     /* ---------- Modal ---------- */
     const resetFile = () => {
         if (photoRef.current) {
-            photoRef.current.value = '';
+            photoRef.current.value = "";
         }
     };
 
@@ -586,21 +596,21 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                 closeModal();
 
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
+                    icon: "success",
+                    title: "Berhasil!",
                     text: editing
-                        ? 'Testimonial berhasil diperbarui.'
-                        : 'Testimonial berhasil ditambahkan.',
-                    confirmButtonText: 'OK',
+                        ? "Testimonial berhasil diperbarui."
+                        : "Testimonial berhasil ditambahkan.",
+                    confirmButtonText: "OK",
                     buttonsStyling: false,
                     customClass: {
-                        popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
-                        icon: 'size-20!',
-                        title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
+                        popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
+                        icon: "size-20!",
+                        title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
                         htmlContainer:
-                            'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
+                            "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
                         confirmButton:
-                            'rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!',
+                            "rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!",
                     },
                 });
             },
@@ -608,7 +618,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
 
         if (editing) {
             // File hanya bisa dikirim lewat POST, jadi PUT dipalsukan dengan _method.
-            form.transform((data) => ({ ...data, _method: 'put' }));
+            form.transform((data) => ({ ...data, _method: "put" }));
             form.post(`${BASE_URL}/${editing.id}`, opts);
         } else {
             form.transform((data) => data);
@@ -619,17 +629,17 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
     /* ---------- Hapus ---------- */
     const confirmDelete = (t: Testimonial) => {
         Swal.fire({
-            icon: 'warning',
+            icon: "warning",
             iconHtml: trashIcon,
-            title: 'Hapus testimonial ini?',
+            title: "Hapus testimonial ini?",
             html: `Testimonial dari <b class="text-indigo-950 dark:text-white">${esc(t.name)}</b> akan dihapus permanen beserta fotonya dan tidak dapat dikembalikan.`,
             showCancelButton: true,
-            confirmButtonText: 'Ya, hapus',
-            cancelButtonText: 'Batal',
+            confirmButtonText: "Ya, hapus",
+            cancelButtonText: "Batal",
             reverseButtons: true,
             focusCancel: true,
             buttonsStyling: false,
-            backdrop: 'rgba(30, 27, 75, 0.55)',
+            backdrop: "rgba(30, 27, 75, 0.55)",
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
@@ -649,7 +659,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
     };
 
     const resetSearch = () => {
-        setSearch('');
+        setSearch("");
         router.get(BASE_URL, {}, { preserveState: true, replace: true });
     };
 
@@ -709,7 +719,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                 <p className={mutedCls}>
                                     {testimonials.total > 0
                                         ? `Menampilkan ${testimonials.from}–${testimonials.to} dari ${testimonials.total} data`
-                                        : 'Belum ada data'}
+                                        : "Belum ada data"}
                                 </p>
                             </div>
 
@@ -770,8 +780,8 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                                     </span>
                                                     <p className={mutedCls}>
                                                         {filters.search
-                                                            ? 'Data tidak ditemukan.'
-                                                            : 'Belum ada testimonial.'}
+                                                            ? "Data tidak ditemukan."
+                                                            : "Belum ada testimonial."}
                                                     </p>
                                                 </div>
                                             </td>
@@ -828,13 +838,13 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                                 <Pill
                                                     color={
                                                         t.is_active
-                                                            ? 'teal'
-                                                            : 'slate'
+                                                            ? "teal"
+                                                            : "slate"
                                                     }
                                                 >
                                                     {t.is_active
-                                                        ? 'Aktif'
-                                                        : 'Nonaktif'}
+                                                        ? "Aktif"
+                                                        : "Nonaktif"}
                                                 </Pill>
                                             </td>
                                             <td className="px-5 py-4">
@@ -889,13 +899,13 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
                             {editing
-                                ? 'Edit Testimonial'
-                                : 'Tambah Testimonial'}
+                                ? "Edit Testimonial"
+                                : "Tambah Testimonial"}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
                             {editing
-                                ? 'Perbarui data testimonial lalu simpan perubahan.'
-                                : 'Lengkapi data testimonial alumni di bawah ini.'}
+                                ? "Perbarui data testimonial lalu simpan perubahan."
+                                : "Lengkapi data testimonial alumni di bawah ini."}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -911,7 +921,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                     maxLength={255}
                                     placeholder="Contoh: Rina Maharani"
                                     onChange={(e) =>
-                                        form.setData('name', e.target.value)
+                                        form.setData("name", e.target.value)
                                     }
                                 />
                             </Field>
@@ -927,7 +937,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                     maxLength={30}
                                     placeholder="Contoh: Angkatan 2017"
                                     onChange={(e) =>
-                                        form.setData('batch', e.target.value)
+                                        form.setData("batch", e.target.value)
                                     }
                                 />
                             </Field>
@@ -945,7 +955,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                     maxLength={255}
                                     placeholder="Contoh: Staf Perencanaan Produksi"
                                     onChange={(e) =>
-                                        form.setData('job', e.target.value)
+                                        form.setData("job", e.target.value)
                                     }
                                 />
                             </Field>
@@ -960,7 +970,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                     maxLength={255}
                                     placeholder="Contoh: PT Contoh Manufaktur"
                                     onChange={(e) =>
-                                        form.setData('company', e.target.value)
+                                        form.setData("company", e.target.value)
                                     }
                                 />
                             </Field>
@@ -971,7 +981,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                             preview={preview}
                             error={errors.photo}
                             onPick={(file) => {
-                                form.setData('photo', file);
+                                form.setData("photo", file);
 
                                 if (file) {
                                     setPreview(URL.createObjectURL(file));
@@ -991,10 +1001,10 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                             hint="Enter = paragraf baru, Shift+Enter = baris baru. Tampil sebagai kutipan besar di website."
                         >
                             <RichTextEditor
-                                key={editing?.id ?? 'new'}
+                                key={editing?.id ?? "new"}
                                 value={form.data.quote}
                                 invalid={!!errors.quote}
-                                onChange={(html) => form.setData('quote', html)}
+                                onChange={(html) => form.setData("quote", html)}
                             />
                         </Field>
 
@@ -1014,7 +1024,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                 className={inputCls}
                                 value={form.data.sort_order}
                                 onChange={(e) =>
-                                    form.setData('sort_order', e.target.value)
+                                    form.setData("sort_order", e.target.value)
                                 }
                             />
                         </Field>
@@ -1025,7 +1035,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                 className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-indigo-700"
                                 checked={form.data.is_active}
                                 onChange={(e) =>
-                                    form.setData('is_active', e.target.checked)
+                                    form.setData("is_active", e.target.checked)
                                 }
                             />
                             <span>
@@ -1059,10 +1069,10 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                 className={btnPrimary}
                             >
                                 {form.processing
-                                    ? 'Menyimpan...'
+                                    ? "Menyimpan..."
                                     : editing
-                                      ? 'Simpan perubahan'
-                                      : 'Simpan'}
+                                      ? "Simpan perubahan"
+                                      : "Simpan"}
                             </button>
                         </div>
                     </form>
@@ -1075,7 +1085,7 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
 TestimonialIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Testimonial',
+            title: "Testimonial",
             href: BASE_URL,
         },
     ],

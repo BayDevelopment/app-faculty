@@ -1,14 +1,22 @@
 // resources/js/pages/stats/index.tsx
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import {
     BarChart3,
+    BookOpen,
+    Building2,
+    FlaskConical,
+    GraduationCap,
+    Handshake,
     ImageIcon,
     ImageOff,
+    Microscope,
     Pencil,
     Plus,
     Search,
     Trash2,
-} from 'lucide-react';
+    Users,
+    type LucideIcon,
+} from "lucide-react";
 import {
     useEffect,
     useRef,
@@ -16,24 +24,39 @@ import {
     type FormEvent,
     type ReactNode,
     type RefObject,
-} from 'react';
-import Swal from 'sweetalert2';
-import Blob from '@/components/blob';
-import Reveal from '@/components/reveal';
+} from "react";
+import Cropper, { type Area } from "react-easy-crop";
+import Swal from "sweetalert2";
+import Blob from "@/components/blob";
+import Reveal from "@/components/reveal";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 
 /* ------------------------------------------------------------------ */
 /*  KONFIGURASI                                                         */
 /* ------------------------------------------------------------------ */
 
 /** Sesuai Route::resource('statistik', ...) di routes/web.php. */
-const BASE_URL = '/statistik';
+const BASE_URL = "/statistik";
+
+/** Hasil crop: persegi, cukup tajam untuk kartu statistik. */
+const IMAGE_SIZE = 400;
+
+/** Kunci ikon harus sama dengan ICONS di welcome.tsx. */
+const ICONS: Record<string, { label: string; Icon: LucideIcon }> = {
+    users: { label: "Orang", Icon: Users },
+    graduation: { label: "Wisuda", Icon: GraduationCap },
+    book: { label: "Buku", Icon: BookOpen },
+    building: { label: "Gedung", Icon: Building2 },
+    flask: { label: "Labu", Icon: FlaskConical },
+    microscope: { label: "Mikroskop", Icon: Microscope },
+    handshake: { label: "Kerja sama", Icon: Handshake },
+};
 
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
@@ -46,6 +69,7 @@ type Stat = {
     suffix: string | null;
     /** URL siap pakai (accessor di model Stat). */
     image: string | null;
+    icon: string | null;
     sort_order: number;
     is_active: boolean;
 };
@@ -68,21 +92,24 @@ type StatForm = {
     value: string;
     suffix: string;
     image: File | null;
+    /** Kosong berarti memakai gambar. */
+    icon: string;
     sort_order: string;
     is_active: boolean;
 };
 
 const emptyForm: StatForm = {
-    label: '',
-    value: '0',
-    suffix: '',
+    label: "",
+    value: "0",
+    suffix: "",
     image: null,
-    sort_order: '0',
+    icon: "users",
+    sort_order: "0",
     is_active: true,
 };
 
 /** Format angka seperti di halaman publik: 3450 menjadi 3.450. */
-const formatNumber = (n: number) => n.toLocaleString('id-ID');
+const formatNumber = (n: number) => n.toLocaleString("id-ID");
 
 /* ------------------------------------------------------------------ */
 /*  STYLE & HELPER (sama dengan halaman admin lainnya)                  */
@@ -90,29 +117,66 @@ const formatNumber = (n: number) => n.toLocaleString('id-ID');
 /* ------------------------------------------------------------------ */
 
 const card =
-    'h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none';
-const titleCls = 'text-lg font-bold text-indigo-950 dark:text-white';
-const mutedCls = 'text-sm text-slate-500 dark:text-slate-400';
-const bodyCls = 'text-slate-600 dark:text-slate-300';
+    "h-full rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-lg shadow-indigo-900/5 backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:shadow-none";
+const titleCls = "text-lg font-bold text-indigo-950 dark:text-white";
+const mutedCls = "text-sm text-slate-500 dark:text-slate-400";
+const bodyCls = "text-slate-600 dark:text-slate-300";
 
 const inputCls =
-    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500';
+    "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-white dark:placeholder:text-slate-500";
 const fileCls = `${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 dark:file:bg-indigo-500/20 dark:file:text-indigo-300`;
 const btnPrimary =
-    'inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60';
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
 const btnGhost =
-    'inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10';
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:bg-white/10";
+
+/** Potong area terpilih lalu perkecil menjadi file persegi. */
+async function cropImage(src: string, area: Area): Promise<File> {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = IMAGE_SIZE;
+    canvas.height = IMAGE_SIZE;
+    canvas
+        .getContext("2d")!
+        .drawImage(
+            img,
+            area.x,
+            area.y,
+            area.width,
+            area.height,
+            0,
+            0,
+            IMAGE_SIZE,
+            IMAGE_SIZE,
+        );
+
+    const blob = await new Promise<globalThis.Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/webp", 0.9),
+    );
+
+    if (!blob) {
+        throw new Error("Gagal memotong gambar.");
+    }
+
+    // Browser tanpa dukungan WEBP otomatis menghasilkan PNG.
+    const ext = blob.type === "image/webp" ? "webp" : "png";
+
+    return new File([blob], `statistik.${ext}`, { type: blob.type });
+}
 
 const esc = (v: string) =>
     v.replace(
         /[&<>"']/g,
         (c) =>
             ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;',
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
             })[c] as string,
     );
 
@@ -120,22 +184,22 @@ const trashIcon =
     '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>';
 
 const swalDeleteClass = {
-    container: 'backdrop-blur-sm!',
-    popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
-    icon: 'size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!',
-    title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
+    container: "backdrop-blur-sm!",
+    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
+    icon: "size-20! rounded-2xl! border-0! bg-rose-100! text-rose-600! dark:bg-rose-500/20! dark:text-rose-300!",
+    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
     htmlContainer:
-        'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
-    actions: 'w-full! gap-3!',
+        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
+    actions: "w-full! gap-3!",
     confirmButton:
-        'rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!',
+        "rounded-xl! bg-rose-600! px-5! py-2.5! text-sm! font-semibold! text-white! shadow-none! transition hover:bg-rose-700! focus:ring-4! focus:ring-rose-500/30!",
     cancelButton:
-        'rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!',
+        "rounded-xl! border! border-slate-200! bg-white! px-5! py-2.5! text-sm! font-semibold! text-slate-700! shadow-none! transition hover:bg-slate-50! dark:border-white/10! dark:bg-white/[0.04]! dark:text-slate-200! dark:hover:bg-white/10!",
 };
 
 const swalToastClass = {
-    popup: 'rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!',
-    title: 'text-sm! font-semibold!',
+    popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
+    title: "text-sm! font-semibold!",
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -144,18 +208,18 @@ const stagger = (i: number, cols = 3) => (i % cols) * 110;
 /*  KOMPONEN KECIL                                                      */
 /* ------------------------------------------------------------------ */
 
-type PillColor = 'indigo' | 'teal' | 'amber' | 'slate';
+type PillColor = "indigo" | "teal" | "amber" | "slate";
 
 const pillMap: Record<PillColor, string> = {
-    indigo: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
-    teal: 'bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300',
-    amber: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
-    slate: 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
+    indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+    teal: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
+    amber: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
+    slate: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
 };
 
 function Pill({
     children,
-    color = 'indigo',
+    color = "indigo",
 }: {
     children: ReactNode;
     color?: PillColor;
@@ -174,7 +238,7 @@ function Field({
     error,
     required,
     hint,
-    className = '',
+    className = "",
     children,
 }: {
     label: string;
@@ -209,39 +273,123 @@ function SectionLabel({ children }: { children: ReactNode }) {
     );
 }
 
-/** Input file + preview kotak. */
+/** Input file + crop persegi + preview. */
 function ImageField({
     inputRef,
     preview,
     error,
-    onPick,
+    cropSrc,
+    onSelect,
+    onCancel,
+    onDone,
 }: {
     inputRef: RefObject<HTMLInputElement | null>;
     preview: string | null;
     error?: string;
-    onPick: (file: File | null) => void;
+    cropSrc: string | null;
+    onSelect: (file: File | null) => void;
+    onCancel: () => void;
+    onDone: (file: File) => void;
 }) {
+    const [crop, setCrop] = useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = useState(1);
+    const [area, setArea] = useState<Area | null>(null);
+    const [failed, setFailed] = useState(false);
+
+    const apply = async () => {
+        if (!cropSrc || !area) {
+            return;
+        }
+
+        try {
+            onDone(await cropImage(cropSrc, area));
+        } catch {
+            setFailed(true);
+        }
+    };
+
     return (
-        <Field label="Gambar / ikon" error={error}>
+        <Field label="Gambar" error={error}>
             <input
                 ref={inputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className={fileCls}
-                onChange={(e) => onPick(e.target.files?.[0] ?? null)}
+                onChange={(e) => {
+                    setCrop({ x: 0, y: 0 });
+                    setZoom(1);
+                    setArea(null);
+                    setFailed(false);
+                    onSelect(e.target.files?.[0] ?? null);
+                }}
             />
             <p className={mutedCls}>
-                JPG, PNG, atau WEBP. Maks 2 MB. Gambar persegi paling pas.
+                JPG, PNG, atau WEBP. Setelah dipilih, atur potongannya.
             </p>
-            {preview && (
-                <img
-                    src={preview}
-                    alt="Preview"
-                    className="mt-1 h-24 w-24 rounded-2xl object-cover ring-4 ring-indigo-50 dark:ring-indigo-500/10"
-                />
+
+            {cropSrc ? (
+                <div className="grid gap-3">
+                    <div className="relative h-64 overflow-hidden rounded-2xl bg-slate-900">
+                        <Cropper
+                            image={cropSrc}
+                            crop={crop}
+                            zoom={zoom}
+                            aspect={1}
+                            onCropChange={setCrop}
+                            onZoomChange={setZoom}
+                            onCropComplete={(_, pixels) => setArea(pixels)}
+                        />
+                    </div>
+                    <input
+                        type="range"
+                        min={1}
+                        max={3}
+                        step={0.01}
+                        value={zoom}
+                        aria-label="Perbesar"
+                        onChange={(e) => setZoom(Number(e.target.value))}
+                        className="w-full accent-indigo-700"
+                    />
+                    {failed && (
+                        <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                            Gambar tidak bisa dipotong. Coba file lain.
+                        </p>
+                    )}
+                    <div className="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={onCancel}
+                            className={btnGhost}
+                        >
+                            Batal pilih
+                        </button>
+                        <button
+                            type="button"
+                            onClick={apply}
+                            disabled={!area}
+                            className={btnPrimary}
+                        >
+                            Pakai potongan ini
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                preview && (
+                    <img
+                        src={preview}
+                        alt="Preview"
+                        className="mt-1 h-24 w-24 rounded-2xl object-cover ring-4 ring-indigo-50 dark:ring-indigo-500/10"
+                    />
+                )
             )}
         </Field>
     );
+}
+
+function StatIcon({ name, className }: { name: string; className: string }) {
+    const Icon = ICONS[name]?.Icon ?? BarChart3;
+
+    return <Icon className={className} />;
 }
 
 /** Thumbnail: ImageIcon = belum ada gambar, ImageOff = file gagal dimuat. */
@@ -289,10 +437,10 @@ function Pagination({ links }: { links: PaginationLink[] }) {
         <nav className="flex flex-wrap items-center gap-1.5">
             {links.map((link, i) => {
                 const label = link.label
-                    .replace('&laquo; Previous', 'Sebelumnya')
-                    .replace('Next &raquo;', 'Berikutnya');
+                    .replace("&laquo; Previous", "Sebelumnya")
+                    .replace("Next &raquo;", "Berikutnya");
                 const base =
-                    'rounded-xl border px-3.5 py-2 text-sm font-semibold transition';
+                    "rounded-xl border px-3.5 py-2 text-sm font-semibold transition";
 
                 if (!link.url) {
                     return (
@@ -313,8 +461,8 @@ function Pagination({ links }: { links: PaginationLink[] }) {
                         preserveState
                         className={`${base} ${
                             link.active
-                                ? 'border-indigo-700 bg-indigo-700 text-white'
-                                : 'border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10'
+                                ? "border-indigo-700 bg-indigo-700 text-white"
+                                : "border-slate-200 text-slate-600 hover:bg-indigo-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10"
                         }`}
                     >
                         {label}
@@ -337,7 +485,8 @@ export default function StatIndex({ stats, filters }: Props) {
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Stat | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    const [search, setSearch] = useState(filters.search ?? '');
+    const [cropSrc, setCropSrc] = useState<string | null>(null);
+    const [search, setSearch] = useState(filters.search ?? "");
     const imageRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<StatForm>(emptyForm);
@@ -353,21 +502,23 @@ export default function StatIndex({ stats, filters }: Props) {
 
         Swal.mixin({
             toast: true,
-            position: 'top-end',
+            position: "top-end",
             showConfirmButton: false,
             timer: 3000,
             timerProgressBar: true,
             customClass: swalToastClass,
         }).fire({
-            icon: flash?.success ? 'success' : 'error',
+            icon: flash?.success ? "success" : "error",
             title: message,
         });
     }, [flash?.success, flash?.error]);
 
     /* ---------- Modal ---------- */
     const resetFile = () => {
+        setCropSrc(null);
+
         if (imageRef.current) {
-            imageRef.current.value = '';
+            imageRef.current.value = "";
         }
     };
 
@@ -386,8 +537,9 @@ export default function StatIndex({ stats, filters }: Props) {
         form.setData({
             label: s.label,
             value: String(s.value),
-            suffix: s.suffix ?? '',
+            suffix: s.suffix ?? "",
             image: null,
+            icon: s.image ? "" : (s.icon ?? "building"),
             sort_order: String(s.sort_order),
             is_active: s.is_active,
         });
@@ -404,8 +556,29 @@ export default function StatIndex({ stats, filters }: Props) {
         setPreview(null);
     };
 
+    /* ---------- Ikon atau gambar ---------- */
+    const useIcon = form.data.icon !== "";
+
+    const chooseMode = (icon: boolean) => {
+        if (icon === useIcon) {
+            return;
+        }
+
+        resetFile();
+        setPreview(editing?.image ?? null);
+        form.setData((data) => ({
+            ...data,
+            image: null,
+            icon: icon ? (editing?.icon ?? "users") : "",
+        }));
+    };
+
     const submit = (e: FormEvent) => {
         e.preventDefault();
+
+        if (cropSrc) {
+            return;
+        }
 
         const opts = {
             forceFormData: true,
@@ -415,21 +588,21 @@ export default function StatIndex({ stats, filters }: Props) {
                 closeModal();
 
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
+                    icon: "success",
+                    title: "Berhasil!",
                     text: editing
-                        ? 'Statistik berhasil diperbarui.'
-                        : 'Statistik berhasil ditambahkan.',
-                    confirmButtonText: 'OK',
+                        ? "Statistik berhasil diperbarui."
+                        : "Statistik berhasil ditambahkan.",
+                    confirmButtonText: "OK",
                     buttonsStyling: false,
                     customClass: {
-                        popup: 'rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!',
-                        icon: 'size-20!',
-                        title: 'text-xl! font-bold! text-indigo-950! dark:text-white!',
+                        popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
+                        icon: "size-20!",
+                        title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
                         htmlContainer:
-                            'text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!',
+                            "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
                         confirmButton:
-                            'rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!',
+                            "rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!",
                     },
                 });
             },
@@ -437,7 +610,7 @@ export default function StatIndex({ stats, filters }: Props) {
 
         if (editing) {
             // File hanya bisa dikirim lewat POST, jadi PUT dipalsukan dengan _method.
-            form.transform((data) => ({ ...data, _method: 'put' }));
+            form.transform((data) => ({ ...data, _method: "put" }));
             form.post(`${BASE_URL}/${editing.id}`, opts);
         } else {
             form.transform((data) => data);
@@ -448,17 +621,17 @@ export default function StatIndex({ stats, filters }: Props) {
     /* ---------- Hapus ---------- */
     const confirmDelete = (s: Stat) => {
         Swal.fire({
-            icon: 'warning',
+            icon: "warning",
             iconHtml: trashIcon,
-            title: 'Hapus statistik ini?',
+            title: "Hapus statistik ini?",
             html: `Data <b class="text-indigo-950 dark:text-white">${esc(s.label)}</b> akan dihapus permanen beserta gambarnya dan tidak dapat dikembalikan.`,
             showCancelButton: true,
-            confirmButtonText: 'Ya, hapus',
-            cancelButtonText: 'Batal',
+            confirmButtonText: "Ya, hapus",
+            cancelButtonText: "Batal",
             reverseButtons: true,
             focusCancel: true,
             buttonsStyling: false,
-            backdrop: 'rgba(30, 27, 75, 0.55)',
+            backdrop: "rgba(30, 27, 75, 0.55)",
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
@@ -478,7 +651,7 @@ export default function StatIndex({ stats, filters }: Props) {
     };
 
     const resetSearch = () => {
-        setSearch('');
+        setSearch("");
         router.get(BASE_URL, {}, { preserveState: true, replace: true });
     };
 
@@ -538,7 +711,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 <p className={mutedCls}>
                                     {stats.total > 0
                                         ? `Menampilkan ${stats.from}–${stats.to} dari ${stats.total} data`
-                                        : 'Belum ada data'}
+                                        : "Belum ada data"}
                                 </p>
                             </div>
 
@@ -575,9 +748,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 <thead className="bg-slate-50 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:bg-white/[0.04] dark:text-slate-400">
                                     <tr>
                                         <th className="w-14 px-5 py-3">No</th>
-                                        <th className="w-24 px-5 py-3">
-                                            Gambar
-                                        </th>
+                                        <th className="w-24 px-5 py-3">Ikon</th>
                                         <th className="px-5 py-3">Label</th>
                                         <th className="px-5 py-3 text-right">
                                             Nilai
@@ -604,8 +775,8 @@ export default function StatIndex({ stats, filters }: Props) {
                                                     </span>
                                                     <p className={mutedCls}>
                                                         {filters.search
-                                                            ? 'Data tidak ditemukan.'
-                                                            : 'Belum ada statistik.'}
+                                                            ? "Data tidak ditemukan."
+                                                            : "Belum ada statistik."}
                                                     </p>
                                                 </div>
                                             </td>
@@ -623,11 +794,20 @@ export default function StatIndex({ stats, filters }: Props) {
                                                 {(stats.from ?? 1) + i}
                                             </td>
                                             <td className="px-5 py-4">
-                                                <Thumb
-                                                    key={s.image}
-                                                    src={s.image}
-                                                    alt={s.label}
-                                                />
+                                                {!s.image && s.icon ? (
+                                                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                                        <StatIcon
+                                                            name={s.icon}
+                                                            className="h-5 w-5"
+                                                        />
+                                                    </span>
+                                                ) : (
+                                                    <Thumb
+                                                        key={s.image}
+                                                        src={s.image}
+                                                        alt={s.label}
+                                                    />
+                                                )}
                                             </td>
                                             <td className="px-5 py-4">
                                                 <p className="font-semibold text-indigo-950 dark:text-white">
@@ -647,13 +827,13 @@ export default function StatIndex({ stats, filters }: Props) {
                                                 <Pill
                                                     color={
                                                         s.is_active
-                                                            ? 'teal'
-                                                            : 'slate'
+                                                            ? "teal"
+                                                            : "slate"
                                                     }
                                                 >
                                                     {s.is_active
-                                                        ? 'Aktif'
-                                                        : 'Nonaktif'}
+                                                        ? "Aktif"
+                                                        : "Nonaktif"}
                                                 </Pill>
                                             </td>
                                             <td className="px-5 py-4">
@@ -707,12 +887,12 @@ export default function StatIndex({ stats, filters }: Props) {
                 >
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
-                            {editing ? 'Edit Statistik' : 'Tambah Statistik'}
+                            {editing ? "Edit Statistik" : "Tambah Statistik"}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
                             {editing
-                                ? 'Perbarui data statistik lalu simpan perubahan.'
-                                : 'Lengkapi data statistik baru di bawah ini.'}
+                                ? "Perbarui data statistik lalu simpan perubahan."
+                                : "Lengkapi data statistik baru di bawah ini."}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -729,7 +909,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 maxLength={255}
                                 placeholder="Contoh: Mahasiswa aktif"
                                 onChange={(e) =>
-                                    form.setData('label', e.target.value)
+                                    form.setData("label", e.target.value)
                                 }
                             />
                         </Field>
@@ -743,7 +923,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                     value={form.data.value}
                                     placeholder="Contoh: 3450"
                                     onChange={(e) =>
-                                        form.setData('value', e.target.value)
+                                        form.setData("value", e.target.value)
                                     }
                                 />
                             </Field>
@@ -758,26 +938,89 @@ export default function StatIndex({ stats, filters }: Props) {
                                     maxLength={10}
                                     placeholder="Contoh: +"
                                     onChange={(e) =>
-                                        form.setData('suffix', e.target.value)
+                                        form.setData("suffix", e.target.value)
                                     }
                                 />
                             </Field>
                         </div>
 
-                        <ImageField
-                            inputRef={imageRef}
-                            preview={preview}
-                            error={errors.image}
-                            onPick={(file) => {
-                                form.setData('image', file);
+                        {/* ikon atau gambar */}
+                        <div className="grid gap-3">
+                            <div className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 p-1 dark:border-white/10">
+                                {[
+                                    { icon: true, label: "Pilih ikon" },
+                                    { icon: false, label: "Upload gambar" },
+                                ].map((mode) => (
+                                    <button
+                                        key={mode.label}
+                                        type="button"
+                                        aria-pressed={useIcon === mode.icon}
+                                        onClick={() => chooseMode(mode.icon)}
+                                        className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                                            useIcon === mode.icon
+                                                ? "bg-indigo-700 text-white"
+                                                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10"
+                                        }`}
+                                    >
+                                        {mode.label}
+                                    </button>
+                                ))}
+                            </div>
 
-                                if (file) {
-                                    setPreview(URL.createObjectURL(file));
-                                } else {
-                                    setPreview(editing?.image ?? null);
-                                }
-                            }}
-                        />
+                            {useIcon ? (
+                                <Field label="Ikon" error={errors.icon}>
+                                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                                        {Object.entries(ICONS).map(
+                                            ([key, { label, Icon }]) => (
+                                                <button
+                                                    key={key}
+                                                    type="button"
+                                                    aria-pressed={
+                                                        form.data.icon === key
+                                                    }
+                                                    onClick={() =>
+                                                        form.setData(
+                                                            "icon",
+                                                            key,
+                                                        )
+                                                    }
+                                                    className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-xs font-medium transition ${
+                                                        form.data.icon === key
+                                                            ? "border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300"
+                                                            : "border-slate-200 text-slate-500 hover:border-indigo-300 dark:border-white/10 dark:text-slate-400"
+                                                    }`}
+                                                >
+                                                    <Icon className="h-5 w-5" />
+                                                    {label}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
+                                </Field>
+                            ) : (
+                                <ImageField
+                                    inputRef={imageRef}
+                                    preview={preview}
+                                    error={errors.image}
+                                    cropSrc={cropSrc}
+                                    onSelect={(file) => {
+                                        form.setData("image", null);
+                                        setPreview(editing?.image ?? null);
+                                        setCropSrc(
+                                            file
+                                                ? URL.createObjectURL(file)
+                                                : null,
+                                        );
+                                    }}
+                                    onCancel={() => resetFile()}
+                                    onDone={(file) => {
+                                        form.setData("image", file);
+                                        setPreview(URL.createObjectURL(file));
+                                        setCropSrc(null);
+                                    }}
+                                />
+                            )}
+                        </div>
 
                         {/* pratinjau kartu */}
                         <div className="grid gap-1.5">
@@ -785,7 +1028,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 Pratinjau
                             </span>
                             <div className="flex items-start gap-4 rounded-2xl border border-dashed border-slate-300 p-4 dark:border-white/15">
-                                {preview ? (
+                                {!useIcon && preview ? (
                                     <img
                                         src={preview}
                                         alt=""
@@ -793,7 +1036,10 @@ export default function StatIndex({ stats, filters }: Props) {
                                     />
                                 ) : (
                                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                                        <BarChart3 className="h-6 w-6" />
+                                        <StatIcon
+                                            name={form.data.icon}
+                                            className="h-6 w-6"
+                                        />
                                     </span>
                                 )}
                                 <div className="min-w-0">
@@ -804,7 +1050,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                         {form.data.suffix}
                                     </p>
                                     <p className={`${mutedCls} break-words`}>
-                                        {form.data.label || 'Label statistik'}
+                                        {form.data.label || "Label statistik"}
                                     </p>
                                 </div>
                             </div>
@@ -823,7 +1069,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 className={inputCls}
                                 value={form.data.sort_order}
                                 onChange={(e) =>
-                                    form.setData('sort_order', e.target.value)
+                                    form.setData("sort_order", e.target.value)
                                 }
                             />
                         </Field>
@@ -834,7 +1080,7 @@ export default function StatIndex({ stats, filters }: Props) {
                                 className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-indigo-700"
                                 checked={form.data.is_active}
                                 onChange={(e) =>
-                                    form.setData('is_active', e.target.checked)
+                                    form.setData("is_active", e.target.checked)
                                 }
                             />
                             <span>
@@ -864,14 +1110,14 @@ export default function StatIndex({ stats, filters }: Props) {
                             </button>
                             <button
                                 type="submit"
-                                disabled={form.processing}
+                                disabled={form.processing || !!cropSrc}
                                 className={btnPrimary}
                             >
                                 {form.processing
-                                    ? 'Menyimpan...'
+                                    ? "Menyimpan..."
                                     : editing
-                                      ? 'Simpan perubahan'
-                                      : 'Simpan'}
+                                      ? "Simpan perubahan"
+                                      : "Simpan"}
                             </button>
                         </div>
                     </form>
@@ -884,7 +1130,7 @@ export default function StatIndex({ stats, filters }: Props) {
 StatIndex.layout = {
     breadcrumbs: [
         {
-            title: 'Statistik',
+            title: "Statistik",
             href: BASE_URL,
         },
     ],

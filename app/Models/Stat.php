@@ -8,14 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Stat extends Model
 {
-    protected $fillable = [
-        'label',
-        'value',
-        'suffix',
-        'image',
-        'sort_order',
-        'is_active',
-    ];
+    protected $fillable = ['label', 'value', 'suffix', 'image', 'icon', 'sort_order', 'is_active'];
 
     protected $casts = [
         'value' => 'integer',
@@ -43,7 +36,7 @@ class Stat extends Model
 
             return str_starts_with($value, 'http')
                 ? $value
-                : '/storage/'.ltrim($value, '/');
+                : '/storage/' . ltrim($value, '/');
         });
     }
 }

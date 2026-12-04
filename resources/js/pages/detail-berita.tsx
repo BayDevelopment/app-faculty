@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link } from "@inertiajs/react";
 import {
     ArrowLeft,
     ArrowRight,
@@ -9,12 +9,12 @@ import {
     Newspaper,
     Share2,
     Tag,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
-
-import Blob from '@/components/blob';
-import Reveal from '@/components/reveal';
-import PublicLayout from '@/layouts/public-layout';
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import RichText from "@/components/rich-text";
+import Blob from "@/components/blob";
+import Reveal from "@/components/reveal";
+import PublicLayout from "@/layouts/public-layout";
 
 /* ------------------------------------------------------------------ */
 /* TYPES                                                              */
@@ -25,7 +25,7 @@ type News = {
     slug: string;
     title: string;
     excerpt: string;
-    category: string;
+    category: string | null;
     image: string | null;
     published_at: string | null;
 };
@@ -44,22 +44,22 @@ type Props = {
 /* ------------------------------------------------------------------ */
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
+    new Date(date).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
     });
 
 // Buang tag HTML supaya hitungan kata akurat
 const stripHtml = (value: string) =>
     value
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;/g, ' ')
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/g, " ")
         .trim();
 
 const getReadingTime = (text: string) => {
     const clean = stripHtml(text);
-    const words = clean === '' ? 0 : clean.split(/\s+/).length;
+    const words = clean === "" ? 0 : clean.split(/\s+/).length;
 
     return Math.max(1, Math.ceil(words / 200));
 };
@@ -99,23 +99,18 @@ function NewsImage({
     );
 }
 
-// Apakah konten berisi tag HTML?
-const isHtml = (value: string) => /<\/?[a-z][\s\S]*>/i.test(value);
-
-// Styling isi artikel tanpa plugin @tailwindcss/typography
+// Ukuran artikel di atas gaya bawaan RichText. Kartunya selalu putih,
+// jadi warna mode gelap bawaan juga ditimpa.
 const ARTICLE_CLASS = [
-    'space-y-6 text-base leading-8 text-slate-700',
-    '[&_p]:mb-5',
-    '[&_h2]:mb-4 [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-indigo-950',
-    '[&_h3]:mb-3 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-indigo-950',
-    '[&_a]:font-medium [&_a]:text-indigo-700 [&_a]:underline',
-    '[&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6',
-    '[&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6',
-    '[&_li]:mb-2',
-    '[&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-300 [&_blockquote]:pl-5 [&_blockquote]:italic [&_blockquote]:text-slate-600',
-    '[&_img]:my-6 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-2xl',
-    '[&_strong]:font-semibold [&_strong]:text-indigo-950',
-].join(' ');
+    "text-base leading-8",
+    "[&_div]:text-slate-700! [&_p]:mb-5! [&_p]:text-slate-700! [&_li]:mb-2!",
+    "[&_h1]:mt-10! [&_h1]:mb-4! [&_h1]:text-3xl! [&_h1]:text-indigo-950!",
+    "[&_h2]:mt-10! [&_h2]:mb-4! [&_h2]:text-2xl! [&_h2]:text-indigo-950!",
+    "[&_h3]:mt-8! [&_h3]:mb-3! [&_h3]:text-xl! [&_h3]:text-indigo-950!",
+    "[&_h4]:text-indigo-950! [&_strong]:text-indigo-950!",
+    "[&_a]:font-medium [&_a]:text-indigo-700!",
+    "[&_blockquote]:my-6 [&_blockquote]:border-l-4! [&_blockquote]:border-indigo-300! [&_blockquote]:italic",
+].join(" ");
 
 /* ------------------------------------------------------------------ */
 /* HEADING                                                            */
@@ -142,12 +137,12 @@ function Heading({ title, text }: { title: string; text?: string }) {
 export default function DetailBerita({ news, related = [] }: Props) {
     const [copied, setCopied] = useState(false);
 
-    const content = news.content?.trim() ?? '';
+    const content = news.content?.trim() ?? "";
     const [featuredRelated, ...otherRelated] = related;
 
     // Waktu baca dihitung dari isi berita (fallback ke excerpt)
     const readingTime = useMemo(
-        () => getReadingTime(content !== '' ? content : news.excerpt),
+        () => getReadingTime(content !== "" ? content : news.excerpt),
         [content, news.excerpt],
     );
 
@@ -232,15 +227,17 @@ export default function DetailBerita({ news, related = [] }: Props) {
                     </Reveal>
 
                     {/* Category */}
-                    <Reveal delay={100} className="mt-8">
-                        <Link
-                            href={`/berita?category=${encodeURIComponent(news.category)}`}
-                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-200"
-                        >
-                            <Tag className="h-4 w-4" />
-                            {news.category}
-                        </Link>
-                    </Reveal>
+                    {news.category && (
+                        <Reveal delay={100} className="mt-8">
+                            <Link
+                                href={`/berita?category=${encodeURIComponent(news.category)}`}
+                                className="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-3 py-1.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-200"
+                            >
+                                <Tag className="h-4 w-4" />
+                                {news.category}
+                            </Link>
+                        </Reveal>
+                    )}
 
                     {/* Title */}
                     <Reveal delay={180}>
@@ -318,30 +315,15 @@ export default function DetailBerita({ news, related = [] }: Props) {
 
                                 {/* Isi dari database */}
                                 <div className="mt-8">
-                                    {content === '' ? (
+                                    {content === "" ? (
                                         <p className="text-slate-500">
                                             Isi lengkap berita belum tersedia.
                                         </p>
-                                    ) : isHtml(content) ? (
-                                        <div
-                                            className={ARTICLE_CLASS}
-                                            dangerouslySetInnerHTML={{
-                                                __html: content,
-                                            }}
-                                        />
                                     ) : (
-                                        <div className={ARTICLE_CLASS}>
-                                            {content
-                                                .split(/\n{2,}/)
-                                                .map((paragraph, index) => (
-                                                    <p
-                                                        key={index}
-                                                        className="whitespace-pre-line"
-                                                    >
-                                                        {paragraph}
-                                                    </p>
-                                                ))}
-                                        </div>
+                                        <RichText
+                                            content={content}
+                                            className={ARTICLE_CLASS}
+                                        />
                                     )}
                                 </div>
                             </div>
@@ -383,7 +365,7 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                             </p>
 
                                             <p className="mt-0.5 font-semibold text-slate-800">
-                                                {news.category}
+                                                {news.category ?? "—"}
                                             </p>
                                         </div>
                                     </div>
@@ -503,23 +485,26 @@ export default function DetailBerita({ news, related = [] }: Props) {
 
                         <div className="grid gap-6 lg:grid-cols-12">
                             {/* Berita utama: gambar penuh dengan teks di atasnya */}
-                            <Reveal className="h-full lg:col-span-7">
+                            <Reveal className="lg:col-span-7">
                                 <Link
                                     href={`/berita/${featuredRelated.slug}`}
-                                    className="group relative flex h-full min-h-[26rem] flex-col justify-end overflow-hidden rounded-3xl bg-indigo-950 lg:min-h-[30rem]"
+                                    className="group flex h-full flex-col overflow-hidden rounded-3xl bg-indigo-950"
                                 >
-                                    <NewsImage
-                                        src={featuredRelated.image}
-                                        alt={featuredRelated.title}
-                                        className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-indigo-950 via-indigo-950/60 to-transparent" />
+                                    <div className="relative aspect-video w-full shrink-0 overflow-hidden">
+                                        <NewsImage
+                                            src={featuredRelated.image}
+                                            alt={featuredRelated.title}
+                                            className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                                        />
+                                    </div>
 
-                                    <div className="relative p-6 sm:p-8">
+                                    <div className="p-6 sm:p-8">
                                         <div className="flex flex-wrap items-center gap-3">
-                                            <span className="rounded-lg bg-teal-300 px-2.5 py-1 text-sm font-semibold text-indigo-950">
-                                                {featuredRelated.category}
-                                            </span>
+                                            {featuredRelated.category && (
+                                                <span className="rounded-lg bg-teal-300 px-2.5 py-1 text-sm font-semibold text-indigo-950">
+                                                    {featuredRelated.category}
+                                                </span>
+                                            )}
                                             {featuredRelated.published_at && (
                                                 <span className="flex items-center gap-1.5 text-sm text-indigo-100">
                                                     <Calendar className="h-4 w-4" />
@@ -556,9 +541,9 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                         >
                                             <Link
                                                 href={`/berita/${item.slug}`}
-                                                className="group grid h-full grid-cols-[7.5rem_1fr] items-center gap-4 rounded-3xl border border-slate-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/5 sm:grid-cols-[9rem_1fr] sm:gap-5"
+                                                className="group grid h-full grid-cols-[8rem_1fr] items-center gap-4 rounded-3xl border border-slate-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/5 sm:grid-cols-[13rem_1fr] sm:gap-5"
                                             >
-                                                <div className="relative aspect-square overflow-hidden rounded-2xl bg-indigo-100">
+                                                <div className="relative aspect-video overflow-hidden rounded-2xl bg-indigo-100">
                                                     <NewsImage
                                                         src={item.image}
                                                         alt={item.title}
@@ -566,11 +551,13 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                                     />
                                                 </div>
 
-                                                <div className="py-1 pr-2">
+                                                <div className="min-w-0 py-1 pr-2">
                                                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                        <span className="rounded-lg bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                                                            {item.category}
-                                                        </span>
+                                                        {item.category && (
+                                                            <span className="rounded-lg bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                                                                {item.category}
+                                                            </span>
+                                                        )}
                                                         {item.published_at && (
                                                             <span className="flex items-center gap-1 text-xs text-slate-500">
                                                                 <Calendar className="h-3.5 w-3.5" />

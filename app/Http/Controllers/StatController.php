@@ -6,11 +6,15 @@ use App\Models\Stat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StatController extends Controller
 {
+    /** Harus sama dengan kunci ICONS di stats/index.tsx dan welcome.tsx. */
+    private const ICONS = ['users', 'graduation', 'book', 'building', 'flask', 'microscope', 'handshake'];
+
     /**
      * Menampilkan daftar statistik.
      */
@@ -44,7 +48,9 @@ class StatController extends Controller
         $data = $this->validated($request);
 
         $data['is_active'] = $request->boolean('is_active');
-        $data['image'] = $request->hasFile('image')
+
+        // Ikon dipilih: gambar tidak dipakai (dan tidak ikut diunggah).
+        $data['image'] = empty($data['icon']) && $request->hasFile('image')
             ? $request->file('image')->store('stats', 'public')
             : null;
 
@@ -66,15 +72,18 @@ class StatController extends Controller
 
         $oldImage = $stat->getRawOriginal('image');
 
-        if ($request->hasFile('image')) {
+        if (! empty($data['icon'])) {
+            $data['image'] = null; // pindah ke ikon
+        } elseif ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('stats', 'public');
         } else {
-            unset($data['image']);
+            unset($data['image']); // pertahankan gambar lama
         }
 
         $stat->update($data);
 
-        if (isset($data['image'])) {
+        // Hapus file lama bila gambar diganti atau dikosongkan.
+        if (array_key_exists('image', $data)) {
             $this->deleteImage($oldImage);
         }
 
@@ -110,6 +119,8 @@ class StatController extends Controller
             'value' => ['required', 'integer', 'min:0', 'max:4294967295'],
 
             'suffix' => ['nullable', 'string', 'max:10'],
+
+            'icon' => ['nullable', 'string', Rule::in(self::ICONS)],
 
             // SVG sengaja tidak diizinkan (bisa memuat skrip)
             'image' => [

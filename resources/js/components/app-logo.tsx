@@ -1,4 +1,4 @@
-import { usePage } from '@inertiajs/react';
+import { usePage } from "@inertiajs/react";
 
 type Faculty = {
     name: string;
@@ -12,13 +12,13 @@ type PageProps = {
 export default function AppLogo() {
     const { faculty } = usePage<PageProps>().props;
 
-    const facultyName = faculty?.name ?? 'Fakultas Teknik';
-    const universityName = faculty?.university ?? 'Universitas Al-Khairiyah';
+    const facultyName = faculty?.name ?? "Fakultas Teknik";
+    const universityName = faculty?.university ?? "Universitas Al-Khairiyah";
 
     return (
         <>
             {/* Logo */}
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-200 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0.5 dark:ring-white/10">
+            <div className="flex size-10 shrink-0 items-center justify-center group-data-[collapsible=icon]:size-8">
                 <img
                     src="/logo_unival.png"
                     alt={`Logo ${universityName}`}

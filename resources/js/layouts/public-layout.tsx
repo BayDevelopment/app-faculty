@@ -1,7 +1,6 @@
 import { Link, usePage } from "@inertiajs/react";
 import { Mail, MapPin, Menu, Moon, Phone, Sun, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import Blob from "@/components/blob";
 
 export type FacultyInfo = {
     name: string;
@@ -74,7 +73,7 @@ function useDarkMode() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  KOMPONEN KECIL NAVBAR                                               */
+/*  KOMPONEN KECIL                                                      */
 /* ------------------------------------------------------------------ */
 
 function ThemeToggle({
@@ -93,7 +92,7 @@ function ThemeToggle({
             aria-label={label}
             aria-pressed={dark}
             title={label}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-indigo-700 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:shadow-none dark:hover:bg-white/10 dark:hover:text-white"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
         >
             {dark ? (
                 <Sun className="h-[18px] w-[18px]" />
@@ -104,6 +103,7 @@ function ThemeToggle({
     );
 }
 
+/** Tombol Masuk (outline) dan Daftar (solid), atau Dashboard bila sudah login. */
 function AuthActions({
     loggedIn,
     onNavigate,
@@ -114,13 +114,13 @@ function AuthActions({
     className?: string;
 }) {
     const ghost =
-        "inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-indigo-700 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-100 dark:shadow-none dark:hover:bg-white/10";
+        "inline-flex h-10 items-center justify-center rounded-xl border border-indigo-200 bg-white px-5 text-sm font-semibold text-indigo-700 transition hover:border-indigo-700 hover:bg-indigo-50 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:border-white/15 dark:bg-transparent dark:text-slate-100 dark:hover:bg-white/10";
     const primary =
-        "inline-flex h-10 items-center justify-center rounded-xl bg-indigo-700 px-5 text-sm font-semibold text-white shadow-md shadow-indigo-700/25 transition hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-500/30 focus-visible:outline-none dark:bg-indigo-500 dark:shadow-none dark:hover:bg-indigo-400";
+        "inline-flex h-10 items-center justify-center rounded-xl bg-indigo-700 px-5 text-sm font-semibold text-white transition hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-500/30 focus-visible:outline-none dark:bg-indigo-500 dark:hover:bg-indigo-400";
 
-    if (loggedIn) {
-        return (
-            <div className={className}>
+    return (
+        <div className={className}>
+            {loggedIn ? (
                 <Link
                     href="/dashboard"
                     onClick={onNavigate}
@@ -128,147 +128,47 @@ function AuthActions({
                 >
                     Dashboard
                 </Link>
-            </div>
-        );
-    }
-
-    return (
-        <div className={className}>
-            <Link href="/login" onClick={onNavigate} className={ghost}>
-                Masuk
-            </Link>
-            <Link href="/register" onClick={onNavigate} className={primary}>
-                Daftar
-            </Link>
+            ) : (
+                <>
+                    <Link href="/login" onClick={onNavigate} className={ghost}>
+                        Masuk
+                    </Link>
+                    <Link
+                        href="/register"
+                        onClick={onNavigate}
+                        className={primary}
+                    >
+                        Daftar
+                    </Link>
+                </>
+            )}
         </div>
     );
 }
 
-/* ------------------------------------------------------------------ */
-/*  TEKS DARI EDITOR (RICH TEXT)                                        */
-/* ------------------------------------------------------------------ */
-
-const ALLOWED_TAGS = new Set([
-    "P",
-    "BR",
-    "STRONG",
-    "B",
-    "EM",
-    "I",
-    "U",
-    "S",
-    "STRIKE",
-    "DEL",
-    "UL",
-    "OL",
-    "LI",
-    "H1",
-    "H2",
-    "H3",
-    "H4",
-    "A",
-    "BLOCKQUOTE",
-    "SPAN",
-]);
-const DROP_TAGS = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED"]);
-
-const stripTags = (html: string) =>
-    html
-        .replace(/<[^>]*>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-/** Pembersih ringan di sisi klien: hanya tag aman, tanpa atribut selain href. */
-function sanitizeHtml(html: string): string {
-    if (typeof DOMParser === "undefined") {
-        return "";
-    }
-
-    const doc = new DOMParser().parseFromString(html, "text/html");
-
-    const clean = (parent: Element) => {
-        Array.from(parent.children).forEach((child) => {
-            const tag = child.tagName;
-
-            if (DROP_TAGS.has(tag)) {
-                child.remove();
-
-                return;
-            }
-
-            clean(child);
-
-            if (!ALLOWED_TAGS.has(tag)) {
-                child.replaceWith(...Array.from(child.childNodes));
-
-                return;
-            }
-
-            const href = child.getAttribute("href") ?? "";
-
-            Array.from(child.attributes).forEach((attr) =>
-                child.removeAttribute(attr.name),
-            );
-
-            if (tag === "A" && /^(https?:|mailto:|tel:|\/)/i.test(href)) {
-                child.setAttribute("href", href);
-                child.setAttribute("target", "_blank");
-                child.setAttribute("rel", "noopener noreferrer");
-            }
-        });
-    };
-
-    clean(doc.body);
-
-    return doc.body.innerHTML;
-}
-
-const FOOTER_RICH_CLASS = [
-    "max-w-md leading-relaxed break-words text-indigo-200",
-    "[&>*:first-child]:mt-0",
-    "[&_p]:my-2 [&_p:empty]:hidden",
-    "[&_h1]:mt-3 [&_h1]:mb-1.5 [&_h1]:text-base [&_h1]:font-bold [&_h1]:text-white",
-    "[&_h2]:mt-3 [&_h2]:mb-1.5 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-white",
-    "[&_h3]:mt-3 [&_h3]:mb-1.5 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-white",
-    "[&_h4]:mt-3 [&_h4]:mb-1.5 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-white",
-    "[&_strong]:font-semibold [&_strong]:text-white",
-    "[&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5",
-    "[&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5",
-    "[&_a]:text-teal-300 [&_a]:underline hover:[&_a]:text-teal-200",
-    "[&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-3",
-].join(" ");
-
-/** Menampilkan deskripsi: teks biasa tetap teks, HTML dari editor dirender rapi. */
-function RichDescription({ content }: { content: string }) {
-    const isHtml = content.trimStart().startsWith("<");
-    const [html, setHtml] = useState<string | null>(null);
-
-    useEffect(() => {
-        setHtml(isHtml ? sanitizeHtml(content) : null);
-    }, [content, isHtml]);
-
-    if (!isHtml) {
-        return (
-            <p className="max-w-md leading-relaxed whitespace-pre-line text-indigo-200">
-                {content}
-            </p>
-        );
-    }
-
-    // Sebelum dibersihkan (render awal), tampilkan teks polos agar tidak muncul tag mentah
-    if (html === null) {
-        return (
-            <p className="max-w-md leading-relaxed text-indigo-200">
-                {stripTags(content)}
-            </p>
-        );
-    }
-
+function Logo({ info, onClick }: { info: FacultyInfo; onClick?: () => void }) {
     return (
-        <div
-            className={FOOTER_RICH_CLASS}
-            dangerouslySetInnerHTML={{ __html: html }}
-        />
+        <a
+            href="/#beranda"
+            onClick={onClick}
+            className="flex min-w-0 items-center gap-3"
+        >
+            <img
+                src="/logo_unival.png"
+                alt={`Logo ${info.university}`}
+                className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
+                draggable={false}
+            />
+            <span className="h-8 w-px shrink-0 bg-slate-300 dark:bg-white/15" />
+            <span className="min-w-0 leading-tight">
+                <span className="block truncate text-sm font-bold text-indigo-950 sm:text-[15px] dark:text-white">
+                    {info.name}
+                </span>
+                <span className="block truncate text-[11px] text-slate-500 sm:text-xs dark:text-slate-400">
+                    {info.university}
+                </span>
+            </span>
+        </a>
     );
 }
 
@@ -278,17 +178,13 @@ function RichDescription({ content }: { content: string }) {
 
 type Props = {
     children: ReactNode;
-    /** Opsional. Bila kosong, diambil dari shared prop `faculty`, lalu data cadangan. */
+    /** Opsional. Bila kosong, diambil dari shared prop `faculty`. */
     faculty?: FacultyInfo;
-    /** true untuk halaman dalam yang tidak punya hero, agar navbar langsung berlatar. */
+    /** Tidak dipakai lagi (navbar selalu berlatar putih); dibiarkan agar halaman lama tetap valid. */
     solidNav?: boolean;
 };
 
-export default function PublicLayout({
-    children,
-    faculty,
-    solidNav = false,
-}: Props) {
+export default function PublicLayout({ children, faculty }: Props) {
     const { faculty: shared, auth } = usePage<{
         faculty?: FacultyInfo;
         auth?: { user?: unknown | null };
@@ -301,26 +197,14 @@ export default function PublicLayout({
     }
 
     const [menuOpen, setMenuOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
     const { dark, toggle: toggleTheme } = useDarkMode();
-
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 12);
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
 
     // Tutup menu dengan Escape
     useEffect(() => {
-        if (!menuOpen) {
-            return;
-        }
+        if (!menuOpen) return;
 
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                setMenuOpen(false);
-            }
+            if (e.key === "Escape") setMenuOpen(false);
         };
 
         window.addEventListener("keydown", onKey);
@@ -328,57 +212,41 @@ export default function PublicLayout({
         return () => window.removeEventListener("keydown", onKey);
     }, [menuOpen]);
 
-    // Saat menu seluler terbuka, navbar tetap diberi latar agar menu terbaca
-    const solid = solidNav || scrolled || menuOpen;
+    const quickLinks = [
+        { label: "Semua berita", href: "/berita" },
+        { label: "Layanan fakultas", href: "/#layanan" },
+        { label: "Lokasi kampus", href: "/#lokasi" },
+        loggedIn
+            ? { label: "Dashboard", href: "/dashboard" }
+            : { label: "Masuk", href: "/login" },
+    ];
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
             {/* ============ NAVBAR ============ */}
             <header
-                className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+                className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/60 shadow-sm backdrop-blur-lg dark:border-white/10 ${
                     menuOpen
-                        ? "bg-white shadow-lg shadow-indigo-950/10 dark:bg-indigo-950 dark:shadow-black/30"
-                        : solid
-                          ? "border-b border-white/60 bg-white/80 shadow-sm shadow-indigo-900/5 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/80 dark:shadow-none"
-                          : "border-b border-transparent bg-transparent"
+                        ? "bg-white/95 dark:bg-slate-950/95"
+                        : "bg-white/60 dark:bg-slate-950/60"
                 }`}
             >
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 xl:h-16 lg:px-8">
-                    {/* LOGO */}
-                    <a
-                        href="/#beranda"
-                        onClick={() => setMenuOpen(false)}
-                        className="flex min-w-0 items-center gap-3"
-                    >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-md sm:h-11 sm:w-11">
-                            <img
-                                src="/logo_unival.png"
-                                alt="Logo Universitas Al-Khairiyah"
-                                className="h-full w-full object-contain p-1"
-                            />
-                        </span>
+                {/* garis aksen tipis di tepi atas */}
+                <div className="h-1 bg-gradient-to-r from-indigo-700 via-indigo-500 to-teal-500" />
 
-                        <span className="min-w-0 leading-tight">
-                            <span className="block truncate text-sm font-bold text-indigo-950 sm:text-[15px] dark:text-white">
-                                {info.name}
-                            </span>
-
-                            <span className="block truncate text-[11px] text-slate-500 sm:text-xs dark:text-slate-400">
-                                {info.university}
-                            </span>
-                        </span>
-                    </a>
+                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                    <Logo info={info} onClick={() => setMenuOpen(false)} />
 
                     {/* DESKTOP NAV */}
                     <nav
-                        className="hidden items-center gap-1 xl:flex"
+                        className="hidden items-center gap-0.5 xl:flex"
                         aria-label="Navigasi utama"
                     >
                         {NAV.map((item) => (
                             <a
                                 key={item.href}
                                 href={item.href}
-                                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+                                className="relative px-3 py-2 text-sm font-medium text-slate-600 transition after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-teal-500 after:transition-transform hover:text-indigo-700 hover:after:scale-x-100 dark:text-slate-300 dark:hover:text-white"
                             >
                                 {item.label}
                             </a>
@@ -386,50 +254,27 @@ export default function PublicLayout({
                     </nav>
 
                     <div className="flex shrink-0 items-center gap-2">
-                        {/* DESKTOP: tema + masuk + daftar */}
-                        <div className="hidden items-center gap-2 xl:flex">
-                            <ThemeToggle dark={dark} onToggle={toggleTheme} />
-                            <AuthActions
-                                loggedIn={loggedIn}
-                                className="flex items-center gap-2"
-                            />
-                        </div>
+                        <ThemeToggle dark={dark} onToggle={toggleTheme} />
 
-                        {/* MOBILE + TABLET: tema + hamburger */}
-                        <div className="flex items-center gap-2 xl:hidden">
-                            <ThemeToggle dark={dark} onToggle={toggleTheme} />
+                        <AuthActions
+                            loggedIn={loggedIn}
+                            className="hidden items-center gap-2 xl:flex"
+                        />
 
-                            <button
-                                type="button"
-                                onClick={() => setMenuOpen((v) => !v)}
-                                className={`relative z-[60] grid h-10 w-10 place-items-center rounded-xl transition-all duration-300 ${
-                                    menuOpen
-                                        ? "bg-indigo-50 text-indigo-700 dark:bg-white/10 dark:text-white"
-                                        : "text-indigo-900 hover:bg-indigo-50 dark:text-slate-100 dark:hover:bg-white/10"
-                                }`}
-                                aria-label={
-                                    menuOpen ? "Tutup menu" : "Buka menu"
-                                }
-                                aria-expanded={menuOpen}
-                                aria-controls="mobile-menu"
-                            >
-                                <Menu
-                                    className={`absolute h-5 w-5 transition-all duration-300 ease-out ${
-                                        menuOpen
-                                            ? "scale-50 rotate-90 opacity-0"
-                                            : "scale-100 rotate-0 opacity-100"
-                                    }`}
-                                />
-
-                                <X
-                                    className={`absolute h-5 w-5 transition-all duration-300 ease-out ${
-                                        menuOpen
-                                            ? "scale-100 rotate-0 opacity-100"
-                                            : "scale-50 -rotate-90 opacity-0"
-                                    }`}
-                                />
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setMenuOpen((v) => !v)}
+                            className="grid h-10 w-10 place-items-center rounded-xl text-indigo-900 transition hover:bg-indigo-50 xl:hidden dark:text-slate-100 dark:hover:bg-white/10"
+                            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+                            aria-expanded={menuOpen}
+                            aria-controls="mobile-menu"
+                        >
+                            {menuOpen ? (
+                                <X className="h-5 w-5" />
+                            ) : (
+                                <Menu className="h-5 w-5" />
+                            )}
+                        </button>
                     </div>
                 </div>
 
@@ -437,58 +282,34 @@ export default function PublicLayout({
                 <div
                     id="mobile-menu"
                     aria-hidden={!menuOpen}
-                    className={`absolute inset-x-0 top-full bg-white shadow-xl shadow-indigo-950/10 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] xl:hidden dark:bg-indigo-950 dark:shadow-black/30 ${
+                    className={`overflow-y-auto border-t border-slate-200 transition-all duration-300 ease-out xl:hidden dark:border-white/10 ${
                         menuOpen
-                            ? "visible max-h-[calc(100dvh-4rem)] translate-y-0 overflow-y-auto opacity-100"
-                            : "invisible max-h-0 -translate-y-3 overflow-hidden opacity-0"
+                            ? "visible max-h-[calc(100dvh-4.25rem)] opacity-100"
+                            : "invisible max-h-0 opacity-0"
                     }`}
                 >
                     <nav
-                        className="mx-auto w-full max-w-2xl px-5 py-5 sm:px-8 sm:py-6"
+                        className="mx-auto max-w-7xl px-4 py-4 sm:px-6"
                         aria-label="Navigasi seluler"
                     >
-                        <div className="space-y-1.5">
-                            {NAV.map((item, i) => (
+                        <div className="grid gap-1">
+                            {NAV.map((item) => (
                                 <a
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMenuOpen(false)}
-                                    style={{
-                                        transitionDelay: menuOpen
-                                            ? `${60 + i * 45}ms`
-                                            : "0ms",
-                                    }}
-                                    className={`group flex w-full items-center justify-center rounded-2xl px-5 py-3.5 text-center text-[15px] font-semibold text-slate-700 transition-all duration-300 ease-out hover:bg-indigo-50 hover:text-indigo-700 active:scale-[0.98] sm:py-4 sm:text-base dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white ${
-                                        menuOpen
-                                            ? "translate-y-0 opacity-100"
-                                            : "-translate-y-4 opacity-0"
-                                    }`}
+                                    className="rounded-xl border-l-4 border-transparent px-4 py-3 text-[15px] font-semibold text-slate-700 transition hover:border-teal-500 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
                                 >
-                                    <span className="transition-transform duration-300 group-hover:scale-[1.02]">
-                                        {item.label}
-                                    </span>
+                                    {item.label}
                                 </a>
                             ))}
                         </div>
 
-                        <div
-                            style={{
-                                transitionDelay: menuOpen
-                                    ? `${60 + NAV.length * 45}ms`
-                                    : "0ms",
-                            }}
-                            className={`mt-5 border-t border-slate-200 pt-5 transition-all duration-300 ease-out dark:border-white/10 ${
-                                menuOpen
-                                    ? "translate-y-0 opacity-100"
-                                    : "-translate-y-4 opacity-0"
-                            }`}
-                        >
-                            <AuthActions
-                                loggedIn={loggedIn}
-                                onNavigate={() => setMenuOpen(false)}
-                                className="grid grid-cols-2 gap-3 [&>*]:h-12 [&>*:only-child]:col-span-2"
-                            />
-                        </div>
+                        <AuthActions
+                            loggedIn={loggedIn}
+                            onNavigate={() => setMenuOpen(false)}
+                            className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 dark:border-white/10 [&>*]:h-12 [&>*:only-child]:col-span-2"
+                        />
                     </nav>
                 </div>
             </header>
@@ -496,45 +317,56 @@ export default function PublicLayout({
             <main>{children}</main>
 
             {/* ============ FOOTER ============ */}
-            <footer className="relative overflow-hidden bg-indigo-950 text-indigo-200 dark:border-t dark:border-white/10">
-                <Blob className="-top-24 -left-24 h-80 w-80 bg-gradient-to-br from-indigo-500/30 to-sky-400/10" />
-                <Blob className="-right-24 bottom-0 h-80 w-80 bg-gradient-to-br from-teal-400/20 to-emerald-300/5" />
-
-                <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-                    {/* IDENTITAS FAKULTAS */}
-                    <div className="lg:col-span-2">
+            <footer className="border-t-4 border-teal-500 bg-indigo-950 text-indigo-200 dark:border-t-teal-500">
+                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:px-8">
+                    {/* IDENTITAS + ALAMAT */}
+                    <div className="lg:col-span-3">
                         <a
                             href="/#beranda"
                             className="inline-flex items-center gap-3"
                         >
-                            <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white shadow-md">
-                                <img
-                                    src="/logo_unival.png"
-                                    alt={`Logo ${info.university}`}
-                                    className="h-full w-full object-contain p-1"
-                                />
-                            </span>
-
+                            <img
+                                src="/logo_unival.png"
+                                alt={`Logo ${info.university}`}
+                                className="h-12 w-12 shrink-0 object-contain"
+                                draggable={false}
+                            />
                             <span className="leading-tight">
-                                <span className="block text-sm font-bold text-white">
+                                <span className="block text-base font-bold text-white">
                                     {info.name}
                                 </span>
-
-                                <span className="block text-xs text-indigo-300">
+                                <span className="block text-sm text-indigo-300">
                                     {info.university}
                                 </span>
                             </span>
                         </a>
 
-                        <div className="mt-5">
-                            <RichDescription content={info.description} />
-                        </div>
+                        <ul className="mt-6 space-y-3 text-sm">
+                            <li className="flex gap-3">
+                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+                                <span className="max-w-md leading-relaxed">
+                                    {info.address}
+                                </span>
+                            </li>
+                            <li className="flex gap-3">
+                                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+                                <span>{info.phone}</span>
+                            </li>
+                            <li className="flex gap-3">
+                                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+                                <a
+                                    href={`mailto:${info.email}`}
+                                    className="break-all transition hover:text-white"
+                                >
+                                    {info.email}
+                                </a>
+                            </li>
+                        </ul>
                     </div>
 
-                    {/* TAUTAN */}
+                    {/* NAVIGASI */}
                     <div>
-                        <h3 className="font-bold text-white">Tautan</h3>
-
+                        <h3 className="font-bold text-white">Navigasi</h3>
                         <ul className="mt-4 space-y-2.5 text-sm">
                             {NAV.map((item) => (
                                 <li key={item.href}>
@@ -549,37 +381,40 @@ export default function PublicLayout({
                         </ul>
                     </div>
 
-                    {/* KONTAK */}
+                    {/* TAUTAN CEPAT */}
                     <div>
-                        <h3 className="font-bold text-white">Hubungi kami</h3>
-
-                        <ul className="mt-4 space-y-3 text-sm">
-                            <li className="flex gap-3">
-                                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-                                <span>{info.address}</span>
-                            </li>
-
-                            <li className="flex gap-3">
-                                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-                                <span className="break-all">{info.email}</span>
-                            </li>
-
-                            <li className="flex gap-3">
-                                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-                                <span>{info.phone}</span>
-                            </li>
+                        <h3 className="font-bold text-white">Tautan cepat</h3>
+                        <ul className="mt-4 space-y-2.5 text-sm">
+                            {quickLinks.map((item) => (
+                                <li key={item.href}>
+                                    {item.href.startsWith("/#") ? (
+                                        <a
+                                            href={item.href}
+                                            className="transition hover:text-white"
+                                        >
+                                            {item.label}
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            href={item.href}
+                                            className="transition hover:text-white"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    )}
+                                </li>
+                            ))}
                         </ul>
                     </div>
                 </div>
 
                 {/* COPYRIGHT */}
-                <div className="relative border-t border-white/10">
-                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-sm text-indigo-300 sm:flex-row sm:px-6 sm:text-left lg:px-8">
+                <div className="border-t border-white/10">
+                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-center text-sm text-indigo-300 sm:flex-row sm:text-left sm:px-6 lg:px-8">
                         <p className="leading-relaxed">
                             © {new Date().getFullYear()} {info.name},{" "}
                             {info.university}. Semua hak dilindungi.
                         </p>
-
                         <p>
                             Developed by{" "}
                             <span className="font-semibold text-white">

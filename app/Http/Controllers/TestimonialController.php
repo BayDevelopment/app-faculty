@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Testimonial;
+use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,9 @@ use Inertia\Response;
 
 class TestimonialController extends Controller
 {
+    /** Batas teks testimoni (tanpa tag HTML), sama dengan QUOTE_MAX di index.tsx. */
+    private const QUOTE_MAX = 1000;
+
     /**
      * Menampilkan daftar testimonial.
      */
@@ -110,12 +114,25 @@ class TestimonialController extends Controller
      */
     private function validated(Request $request): array
     {
+        $request->merge([
+            'quote' => $this->cleanQuote((string) $request->input('quote')),
+        ]);
+
         return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'batch' => ['required', 'string', 'max:30'],
             'job' => ['required', 'string', 'max:255'],
             'company' => ['required', 'string', 'max:255'],
-            'quote' => ['required', 'string', 'max:1000'],
+            'quote' => [
+                'required',
+                'string',
+                'max:5000', // termasuk tag HTML
+                function (string $attribute, mixed $value, Closure $fail) {
+                    if (mb_strlen($this->plainText((string) $value)) > self::QUOTE_MAX) {
+                        $fail('Testimoni maksimal ' . self::QUOTE_MAX . ' karakter.');
+                    }
+                },
+            ],
 
             'photo' => [
                 'nullable',
@@ -127,6 +144,26 @@ class TestimonialController extends Controller
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
             'is_active' => ['required', 'boolean'],
         ]);
+    }
+
+    /**
+     * Sisakan hanya tag format sederhana, tanpa atribut apa pun.
+     * Isi yang cuma tag kosong dianggap tidak diisi.
+     */
+    private function cleanQuote(string $html): string
+    {
+        $html = strip_tags($html, ['p', 'br', 'strong', 'em', 'u']);
+        $html = preg_replace('/<(\/?)(p|br|strong|em|u)\b[^>]*>/i', '<$1$2>', $html) ?? '';
+
+        return $this->plainText($html) === '' ? '' : trim($html);
+    }
+
+    /** Teks murni dari HTML, untuk menghitung panjang testimoni. */
+    private function plainText(string $html): string
+    {
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $text) ?? '';
     }
 
     /**

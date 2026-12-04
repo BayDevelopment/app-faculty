@@ -9,8 +9,6 @@ use App\Models\Program;
 use App\Models\Service;
 use App\Models\Stat;
 use App\Models\Testimonial;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,25 +29,22 @@ class HomeController extends Controller
                 ->latest('published_at')
                 ->take(3)
                 ->get(['id', 'slug', 'title', 'excerpt', 'category', 'image', 'published_at'])
-                ->map(fn ($n) => [
+                ->map(fn($n) => [
                     'id' => $n->id,
                     'slug' => $n->slug,
                     'title' => $n->title,
                     'excerpt' => $n->excerpt,
                     'category' => $n->category,
-                    'image' => $n->image
-                        ? (Str::startsWith($n->image, ['http://', 'https://'])
-                            ? $n->image
-                            : Storage::url($n->image))
-                        : null,
+                    'image' => $n->image, // sudah URL jadi dari accessor di model News
                     'published_at' => $n->published_at?->toDateString(),
                 ]),
             'testimonials' => Testimonial::active()->get(),
             // di controller beranda
             'heroPhotos' => HeroPhoto::where('is_active', true)
                 ->orderBy('posisi')
-                ->get(['posisi', 'gambar', 'alt'])
-                ->map(fn ($p) => [
+                ->get(['id', 'posisi', 'gambar', 'alt'])
+                ->map(fn($p) => [
+                    'id' => $p->id,
                     'posisi' => $p->posisi,
                     'url' => $p->url,
                     'alt' => $p->alt,
