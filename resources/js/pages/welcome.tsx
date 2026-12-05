@@ -14,6 +14,7 @@ import {
     MapPin,
     Microscope,
     Newspaper,
+    PackageOpen,
     Phone,
     Quote,
     Users,
@@ -466,32 +467,35 @@ function EmptyContent({
     return (
         <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950 px-6">
             <div className="mx-auto max-w-xl text-center">
-                <div className="flex items-center justify-center gap-4 sm:gap-6">
-                    <img
-                        src="https://cdn.simpleicons.org/react/61DAFB"
-                        alt="React"
-                        onError={hideBroken}
-                        className="h-12 w-12 animate-[spin_12s_linear_infinite] motion-reduce:animate-none sm:h-16 sm:w-16"
+                {/* Ikon "upss, kosong" */}
+                <div className="relative mx-auto grid h-28 w-28 place-items-center sm:h-32 sm:w-32">
+                    <span
+                        aria-hidden
+                        className="absolute inset-0 rounded-full bg-indigo-100 dark:bg-indigo-500/15"
                     />
-                    <span className="text-2xl font-light text-slate-400">
-                        +
-                    </span>
-                    <img
-                        src="https://cdn.simpleicons.org/laravel/FF2D20"
-                        alt="Laravel"
-                        onError={hideBroken}
-                        className="h-12 w-12 animate-pulse motion-reduce:animate-none sm:h-16 sm:w-16"
+                    <span
+                        aria-hidden
+                        className="absolute inset-3 rounded-full border-2 border-dashed border-indigo-300 dark:border-indigo-400/40"
+                    />
+                    <PackageOpen
+                        aria-hidden
+                        strokeWidth={1.5}
+                        className="relative h-14 w-14 animate-pulse text-indigo-600 motion-reduce:animate-none dark:text-indigo-300 sm:h-16 sm:w-16"
                     />
                 </div>
 
+                <p className="mt-6 text-lg font-bold text-teal-600 dark:text-teal-400">
+                    Upss!
+                </p>
+
                 {university && (
-                    <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-indigo-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3 py-1 text-sm font-medium text-indigo-800 dark:text-indigo-200">
+                    <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-indigo-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3 py-1 text-sm font-medium text-indigo-800 dark:text-indigo-200">
                         <span className="h-2 w-2 rounded-full bg-amber-500" />
                         {university}
                     </p>
                 )}
 
-                <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-indigo-950 dark:text-white sm:text-4xl">
+                <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-indigo-950 dark:text-white sm:text-4xl">
                     Konten belum tersedia
                 </h1>
                 <p className="mt-4 text-base leading-relaxed text-slate-600 dark:text-slate-300">
@@ -511,7 +515,7 @@ const ENTITIES: Record<string, string> = {
     "&gt;": ">",
     "&quot;": '"',
     "&#39;": "'",
-    "&nbsp;": " ",
+    "&nbsp;": " ",
 };
 
 type QuoteNode = {
