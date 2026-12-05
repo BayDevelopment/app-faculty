@@ -30,6 +30,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
+import { YoutubePreview, youtubeIdOf } from "@/components/youtube-preview";
 
 /* ------------------------------------------------------------------ */
 /*  KONFIGURASI                                                         */
@@ -130,6 +131,8 @@ type News = {
     category: string | null;
     /** URL siap pakai (accessor di model News). */
     image: string | null;
+    /** Link YouTube biasa (opsional). */
+    youtube_url: string | null;
     published_at: string | null;
     is_published: boolean;
 };
@@ -157,6 +160,7 @@ type NewsForm = {
     content: string;
     category: string;
     image: File | null;
+    youtube_url: string;
     published_at: string;
     is_published: boolean;
 };
@@ -168,6 +172,7 @@ const emptyForm: NewsForm = {
     content: "",
     category: "",
     image: null,
+    youtube_url: "",
     published_at: "",
     is_published: true,
 };
@@ -638,6 +643,9 @@ export default function NewsIndex({
     const form = useForm<NewsForm>(emptyForm);
     const errors = form.errors as Record<string, string>;
 
+    /** ID video YouTube dari link yang ditempel (null bila kosong atau tidak dikenali). */
+    const ytId = youtubeIdOf(form.data.youtube_url);
+
     const closeImageAlert = (confirmed: boolean) => {
         const current = imageAlert;
         setImageAlert(null);
@@ -850,6 +858,7 @@ export default function NewsIndex({
             content: toHtml(n.content),
             category: n.category ?? "",
             image: null,
+            youtube_url: n.youtube_url ?? "",
             published_at: n.published_at ?? "",
             is_published: n.is_published,
         });
@@ -1433,6 +1442,38 @@ export default function NewsIndex({
                                     </div>
                                 </div>
                             </div>
+                        </Field>
+
+                        <Field
+                            label="Video YouTube"
+                            error={errors.youtube_url}
+                            hint="Opsional. Tempel link YouTube biasa (watch, youtu.be, atau shorts). Video tampil di halaman detail berita."
+                        >
+                            <input
+                                type="url"
+                                inputMode="url"
+                                className={inputCls}
+                                value={form.data.youtube_url}
+                                maxLength={255}
+                                placeholder="https://www.youtube.com/watch?v=..."
+                                onChange={(e) =>
+                                    form.setData("youtube_url", e.target.value)
+                                }
+                            />
+
+                            {ytId ? (
+                                <YoutubePreview
+                                    id={ytId}
+                                    title={form.data.title || "Video YouTube"}
+                                />
+                            ) : (
+                                form.data.youtube_url.trim() !== "" && (
+                                    <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                                        Link belum dikenali sebagai video
+                                        YouTube.
+                                    </p>
+                                )
+                            )}
                         </Field>
 
                         <Field

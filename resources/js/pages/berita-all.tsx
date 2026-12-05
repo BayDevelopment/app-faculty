@@ -1,18 +1,19 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router } from "@inertiajs/react";
 import {
     ArrowLeft,
     ArrowRight,
     Calendar,
     Newspaper,
+    Play,
     Search,
     Tag,
-} from 'lucide-react';
-import { FormEvent, useState } from 'react';
+} from "lucide-react";
+import { FormEvent, useState } from "react";
 
-import Blob from '@/components/blob';
-import CategoryTabs from '@/components/category-tabs';
-import Reveal from '@/components/reveal';
-import PublicLayout from '@/layouts/public-layout';
+import Blob from "@/components/blob";
+import CategoryTabs from "@/components/category-tabs";
+import Reveal from "@/components/reveal";
+import PublicLayout from "@/layouts/public-layout";
 
 /* ------------------------------------------------------------------ */
 /* TYPES                                                              */
@@ -25,6 +26,7 @@ type News = {
     excerpt: string;
     category: string;
     image: string | null;
+    youtube_id?: string | null;
     published_at: string;
 };
 
@@ -64,20 +66,27 @@ type Props = {
 /* ------------------------------------------------------------------ */
 
 const formatDate = (date: string) =>
-    new Date(date).toLocaleDateString('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
+    new Date(date).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
     });
+
+/** Gambar utama dulu; bila kosong, pakai thumbnail video YouTube. */
+const coverOf = (item: News) =>
+    item.image ??
+    (item.youtube_id
+        ? `https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`
+        : null);
 
 /* ------------------------------------------------------------------ */
 /* PAGE                                                               */
 /* ------------------------------------------------------------------ */
 
 export default function BeritaAll({ news, categories = [], filters }: Props) {
-    const [search, setSearch] = useState(filters.search ?? '');
+    const [search, setSearch] = useState(filters.search ?? "");
 
-    const currentCategory = filters.category || 'Semua';
+    const currentCategory = filters.category || "Semua";
 
     /* -------------------------------------------------------------- */
     /* SEARCH                                                         */
@@ -87,11 +96,11 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
         event.preventDefault();
 
         router.get(
-            '/berita',
+            "/berita",
             {
                 search: search || undefined,
                 category:
-                    currentCategory !== 'Semua' ? currentCategory : undefined,
+                    currentCategory !== "Semua" ? currentCategory : undefined,
             },
             {
                 preserveState: true,
@@ -107,10 +116,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
 
     const handleCategory = (category: string) => {
         router.get(
-            '/berita',
+            "/berita",
             {
                 search: search || undefined,
-                category: category !== 'Semua' ? category : undefined,
+                category: category !== "Semua" ? category : undefined,
             },
             {
                 preserveState: true,
@@ -125,10 +134,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
     /* -------------------------------------------------------------- */
 
     const handleReset = () => {
-        setSearch('');
+        setSearch("");
 
         router.get(
-            '/berita',
+            "/berita",
             {},
             {
                 preserveState: true,
@@ -260,7 +269,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                             <p className="text-sm text-slate-500">
                                 {news.total > 0
                                     ? `Menampilkan ${news.from}–${news.to} dari ${news.total} berita`
-                                    : 'Tidak ada berita'}
+                                    : "Tidak ada berita"}
                             </p>
                         </div>
                     </Reveal>
@@ -272,70 +281,85 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                     {news.data.length > 0 ? (
                         <>
                             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                                {news.data.map((item, index) => (
-                                    <Reveal
-                                        key={item.id}
-                                        delay={index * 80}
-                                        className="h-full"
-                                    >
-                                        <Link
-                                            href={`/berita/${item.slug}`}
-                                            className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/10"
+                                {news.data.map((item, index) => {
+                                    const cover = coverOf(item);
+
+                                    return (
+                                        <Reveal
+                                            key={item.id}
+                                            delay={index * 80}
+                                            className="h-full"
                                         >
-                                            {/* Image */}
-                                            <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100">
-                                                {item.image ? (
-                                                    <img
-                                                        src={item.image}
-                                                        alt={item.title}
-                                                        className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                                    />
-                                                ) : (
-                                                    <div className="flex h-full w-full items-center justify-center">
-                                                        <Newspaper className="h-16 w-16 text-indigo-300" />
+                                            <Link
+                                                href={`/berita/${item.slug}`}
+                                                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/10"
+                                            >
+                                                {/* Image */}
+                                                <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100">
+                                                    {cover ? (
+                                                        <img
+                                                            src={cover}
+                                                            alt={item.title}
+                                                            loading="lazy"
+                                                            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                                                        />
+                                                    ) : (
+                                                        <div className="flex h-full w-full items-center justify-center">
+                                                            <Newspaper className="h-16 w-16 text-indigo-300" />
+                                                        </div>
+                                                    )}
+
+                                                    {/* Category */}
+                                                    <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-sm backdrop-blur">
+                                                        <Tag className="h-3.5 w-3.5" />
+                                                        {item.category}
+                                                    </span>
+
+                                                    {/* Penanda video */}
+                                                    {item.youtube_id && (
+                                                        <span
+                                                            title="Berita berisi video"
+                                                            className="absolute right-4 bottom-4 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white shadow-md backdrop-blur-sm"
+                                                        >
+                                                            <Play className="h-4 w-4 fill-current" />
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {/* Content */}
+                                                <div className="flex flex-1 flex-col p-6">
+                                                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                                                        <Calendar className="h-4 w-4 text-indigo-500" />
+
+                                                        <span>
+                                                            {formatDate(
+                                                                item.published_at,
+                                                            )}
+                                                        </span>
                                                     </div>
-                                                )}
 
-                                                {/* Category */}
-                                                <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-sm backdrop-blur">
-                                                    <Tag className="h-3.5 w-3.5" />
-                                                    {item.category}
-                                                </span>
-                                            </div>
+                                                    <h3 className="mt-4 line-clamp-3 text-xl leading-snug font-bold text-indigo-950 transition group-hover:text-indigo-700">
+                                                        {item.title}
+                                                    </h3>
 
-                                            {/* Content */}
-                                            <div className="flex flex-1 flex-col p-6">
-                                                <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                    <Calendar className="h-4 w-4 text-indigo-500" />
+                                                    <p className="mt-3 line-clamp-3 flex-1 leading-relaxed text-slate-600">
+                                                        {item.excerpt}
+                                                    </p>
 
-                                                    <span>
-                                                        {formatDate(
-                                                            item.published_at,
-                                                        )}
-                                                    </span>
+                                                    <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
+                                                        <span className="text-sm font-semibold text-indigo-700">
+                                                            Baca selengkapnya
+                                                        </span>
+
+                                                        <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-indigo-700 transition group-hover:bg-indigo-700 group-hover:text-white">
+                                                            <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                                                        </span>
+                                                    </div>
                                                 </div>
-
-                                                <h3 className="mt-4 line-clamp-3 text-xl leading-snug font-bold text-indigo-950 transition group-hover:text-indigo-700">
-                                                    {item.title}
-                                                </h3>
-
-                                                <p className="mt-3 line-clamp-3 flex-1 leading-relaxed text-slate-600">
-                                                    {item.excerpt}
-                                                </p>
-
-                                                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                                                    <span className="text-sm font-semibold text-indigo-700">
-                                                        Baca selengkapnya
-                                                    </span>
-
-                                                    <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-indigo-700 transition group-hover:bg-indigo-700 group-hover:text-white">
-                                                        <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    </Reveal>
-                                ))}
+                                            </Link>
+                                        </Reveal>
+                                    );
+                                })}
                             </div>
 
                             {/* ================================================== */}
@@ -353,14 +377,14 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                             return (
                                                 <Link
                                                     key={`${link.label}-${index}`}
-                                                    href={link.url || '#'}
+                                                    href={link.url || "#"}
                                                     preserveScroll
                                                     className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 text-sm font-semibold transition ${
                                                         !link.url
-                                                            ? 'pointer-events-none border-slate-100 bg-slate-50 text-slate-300'
+                                                            ? "pointer-events-none border-slate-100 bg-slate-50 text-slate-300"
                                                             : link.active
-                                                              ? 'border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20'
-                                                              : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'
+                                                              ? "border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20"
+                                                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                                                     }`}
                                                 >
                                                     {isPrevious ? (
@@ -394,11 +418,11 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                             {/* Info pagination */}
                             {news.last_page > 1 && (
                                 <div className="mt-5 text-center text-sm text-slate-500">
-                                    Halaman{' '}
+                                    Halaman{" "}
                                     <span className="font-semibold text-indigo-700">
                                         {news.current_page}
-                                    </span>{' '}
-                                    dari{' '}
+                                    </span>{" "}
+                                    dari{" "}
                                     <span className="font-semibold text-indigo-700">
                                         {news.last_page}
                                     </span>

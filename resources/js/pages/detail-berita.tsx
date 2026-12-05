@@ -7,6 +7,7 @@ import {
     ChevronRight,
     Clock,
     Newspaper,
+    Play,
     Share2,
     Tag,
 } from "lucide-react";
@@ -27,6 +28,7 @@ type News = {
     excerpt: string;
     category: string | null;
     image: string | null;
+    youtube_id?: string | null;
     published_at: string | null;
 };
 
@@ -63,6 +65,43 @@ const getReadingTime = (text: string) => {
 
     return Math.max(1, Math.ceil(words / 200));
 };
+
+/** Gambar utama dulu; bila kosong, pakai thumbnail video YouTube. */
+const coverOf = (item: News) =>
+    item.image ||
+    (item.youtube_id
+        ? `https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`
+        : null);
+
+/** Pemutar YouTube, selalu 16:9 mengikuti lebar induknya. */
+function YoutubePlayer({ id, title }: { id: string; title: string }) {
+    return (
+        <div className="aspect-video w-full bg-black">
+            <iframe
+                key={id}
+                src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
+                title={title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="h-full w-full border-0"
+            />
+        </div>
+    );
+}
+
+/** Penanda bahwa berita berisi video. */
+function VideoBadge() {
+    return (
+        <span
+            title="Berita berisi video"
+            className="pointer-events-none absolute right-2 bottom-2 grid h-8 w-8 place-items-center rounded-full bg-black/70 text-white shadow-md backdrop-blur-sm"
+        >
+            <Play className="h-3.5 w-3.5 fill-current" />
+        </span>
+    );
+}
 
 /** Gambar berita; bila kosong atau gagal dimuat, tampil placeholder. */
 function NewsImage({
@@ -140,6 +179,12 @@ export default function DetailBerita({ news, related = [] }: Props) {
     const content = news.content?.trim() ?? "";
     const [featuredRelated, ...otherRelated] = related;
 
+    // Tanpa gambar: video jadi media utama di atas.
+    // Ada gambar dan video: gambar di atas, video di dalam artikel.
+    const videoAsHero = !news.image && Boolean(news.youtube_id);
+    const videoInArticle = Boolean(news.image && news.youtube_id);
+    const shareImage = coverOf(news);
+
     // Waktu baca dihitung dari isi berita (fallback ke excerpt)
     const readingTime = useMemo(
         () => getReadingTime(content !== "" ? content : news.excerpt),
@@ -179,8 +224,8 @@ export default function DetailBerita({ news, related = [] }: Props) {
                 <meta name="description" content={news.excerpt} />
                 <meta property="og:title" content={news.title} />
                 <meta property="og:description" content={news.excerpt} />
-                {news.image && (
-                    <meta property="og:image" content={news.image} />
+                {shareImage && (
+                    <meta property="og:image" content={shareImage} />
                 )}
             </Head>
 
@@ -268,14 +313,24 @@ export default function DetailBerita({ news, related = [] }: Props) {
             </section>
 
             {/* ====================================================== */}
-            {/* GAMBAR UTAMA                                           */}
+            {/* MEDIA UTAMA (GAMBAR / VIDEO)                           */}
             {/* ====================================================== */}
 
             <section className="relative z-10 -mt-4 pb-16">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Reveal delay={320}>
-                        <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100 shadow-xl ring-1 shadow-indigo-900/10 ring-slate-200">
-                            {news.image ? (
+                        <div
+                            className={`overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100 shadow-xl ring-1 shadow-indigo-900/10 ring-slate-200 sm:rounded-3xl ${
+                                // video dibatasi lebarnya agar tidak terlalu tinggi di desktop
+                                videoAsHero ? "mx-auto max-w-5xl" : ""
+                            }`}
+                        >
+                            {videoAsHero ? (
+                                <YoutubePlayer
+                                    id={news.youtube_id!}
+                                    title={news.title}
+                                />
+                            ) : news.image ? (
                                 <img
                                     src={news.image}
                                     alt={news.title}
@@ -303,9 +358,9 @@ export default function DetailBerita({ news, related = [] }: Props) {
                     {/* ARTIKEL                         */}
                     {/* =============================== */}
 
-                    <article className="lg:col-span-2">
+                    <article className="min-w-0 lg:col-span-2">
                         <Reveal>
-                            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
+                            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-10">
                                 {/* Lead */}
                                 <div className="border-l-4 border-indigo-600 pl-5">
                                     <p className="text-lg leading-relaxed font-medium text-slate-700 sm:text-xl">
@@ -326,6 +381,23 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                         />
                                     )}
                                 </div>
+
+                                {/* Video pendukung */}
+                                {videoInArticle && (
+                                    <div className="mt-10 border-t border-slate-100 pt-8">
+                                        <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-indigo-950">
+                                            <Play className="h-4 w-4 fill-current text-indigo-600" />
+                                            Video terkait
+                                        </h2>
+
+                                        <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
+                                            <YoutubePlayer
+                                                id={news.youtube_id!}
+                                                title={news.title}
+                                            />
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </Reveal>
 
@@ -484,7 +556,7 @@ export default function DetailBerita({ news, related = [] }: Props) {
                         </div>
 
                         <div className="grid gap-6 lg:grid-cols-12">
-                            {/* Berita utama: gambar penuh dengan teks di atasnya */}
+                            {/* Berita utama: gambar penuh dengan teks di bawahnya */}
                             <Reveal className="lg:col-span-7">
                                 <Link
                                     href={`/berita/${featuredRelated.slug}`}
@@ -492,10 +564,14 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                 >
                                     <div className="relative aspect-video w-full shrink-0 overflow-hidden">
                                         <NewsImage
-                                            src={featuredRelated.image}
+                                            key={featuredRelated.id}
+                                            src={coverOf(featuredRelated)}
                                             alt={featuredRelated.title}
                                             className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                         />
+                                        {featuredRelated.youtube_id && (
+                                            <VideoBadge />
+                                        )}
                                     </div>
 
                                     <div className="p-6 sm:p-8">
@@ -545,10 +621,13 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                             >
                                                 <div className="relative aspect-video overflow-hidden rounded-2xl bg-indigo-100">
                                                     <NewsImage
-                                                        src={item.image}
+                                                        src={coverOf(item)}
                                                         alt={item.title}
                                                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                                     />
+                                                    {item.youtube_id && (
+                                                        <VideoBadge />
+                                                    )}
                                                 </div>
 
                                                 <div className="min-w-0 py-1 pr-2">

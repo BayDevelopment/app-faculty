@@ -16,6 +16,7 @@ return new class extends Migration
             $table->longText('content')->nullable();
             $table->string('category', 50);
             $table->string('image')->nullable();
+            $table->string('youtube_url')->nullable(); // link YouTube biasa, bukan kode iframe
             $table->date('published_at')->nullable();
             $table->boolean('is_published')->default(true);
             $table->timestamps();

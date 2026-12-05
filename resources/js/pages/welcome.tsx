@@ -15,6 +15,7 @@ import {
     Microscope,
     Newspaper,
     PackageOpen,
+    Play,
     Phone,
     Quote,
     Users,
@@ -84,6 +85,7 @@ type News = {
     excerpt: string;
     category: string | null;
     image: string | null;
+    youtube_id?: string | null;
     published_at: string | null;
 };
 
@@ -1220,11 +1222,21 @@ export default function Welcome(props: Props) {
                                                 src={
                                                     n.image
                                                         ? storageUrl(n.image)
-                                                        : null
+                                                        : n.youtube_id
+                                                          ? `https://i.ytimg.com/vi/${n.youtube_id}/hqdefault.jpg`
+                                                          : null
                                                 }
                                                 alt={n.title}
                                                 className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                             />
+                                            {n.youtube_id && (
+                                                <span
+                                                    title="Berita berisi video"
+                                                    className="absolute right-3 bottom-3 grid h-9 w-9 place-items-center rounded-full bg-black/70 text-white"
+                                                >
+                                                    <Play className="h-4 w-4 fill-current" />
+                                                </span>
+                                            )}
                                         </div>
 
                                         <div className="flex flex-1 flex-col p-5">

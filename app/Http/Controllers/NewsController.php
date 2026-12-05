@@ -9,7 +9,10 @@ use Inertia\Response;
 
 class NewsController extends Controller
 {
-    /** Kolom yang dikirim untuk kartu berita (tanpa content) */
+    /**
+     * Kolom yang dikirim untuk kartu berita (tanpa content).
+     * youtube_url wajib ada: accessor youtube_id membacanya.
+     */
     private const CARD_COLUMNS = [
         'id',
         'slug',
@@ -17,6 +20,7 @@ class NewsController extends Controller
         'excerpt',
         'category',
         'image',
+        'youtube_url',
         'published_at',
     ];
 
@@ -40,7 +44,7 @@ class NewsController extends Controller
             })
             ->when(
                 $category !== '' && $category !== 'Semua',
-                fn ($query) => $query->where('category', $category)
+                fn($query) => $query->where('category', $category)
             )
             ->paginate(6)
             ->withQueryString();
@@ -79,6 +83,7 @@ class NewsController extends Controller
         );
 
         return Inertia::render('detail-berita', [
+            // youtube_id ikut terkirim lewat $appends di model
             'news' => $news,
 
             'related' => News::published()
