@@ -29,6 +29,7 @@ type News = {
     category: string | null;
     image: string | null;
     youtube_id?: string | null;
+    youtube_url?: string | null;
     published_at: string | null;
 };
 
@@ -66,12 +67,22 @@ const getReadingTime = (text: string) => {
     return Math.max(1, Math.ceil(words / 200));
 };
 
+/** ID video dari youtube_id, atau diambil dari youtube_url. */
+const videoIdOf = (item: News) =>
+    item.youtube_id ||
+    item.youtube_url?.match(
+        /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/,
+    )?.[1] ||
+    null;
+
 /** Gambar utama dulu; bila kosong, pakai thumbnail video YouTube. */
-const coverOf = (item: News) =>
-    item.image ||
-    (item.youtube_id
-        ? `https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`
-        : null);
+const coverOf = (item: News) => {
+    const id = videoIdOf(item);
+
+    return (
+        item.image || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null)
+    );
+};
 
 /** Pemutar YouTube, selalu 16:9 mengikuti lebar induknya. */
 function YoutubePlayer({ id, title }: { id: string; title: string }) {
@@ -179,10 +190,8 @@ export default function DetailBerita({ news, related = [] }: Props) {
     const content = news.content?.trim() ?? "";
     const [featuredRelated, ...otherRelated] = related;
 
-    // Tanpa gambar: video jadi media utama di atas.
-    // Ada gambar dan video: gambar di atas, video di dalam artikel.
-    const videoAsHero = !news.image && Boolean(news.youtube_id);
-    const videoInArticle = Boolean(news.image && news.youtube_id);
+    // Ada video: tampil di atas, foto pindah ke dalam artikel.
+    const videoId = videoIdOf(news);
     const shareImage = coverOf(news);
 
     // Waktu baca dihitung dari isi berita (fallback ke excerpt)
@@ -322,12 +331,12 @@ export default function DetailBerita({ news, related = [] }: Props) {
                         <div
                             className={`overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100 shadow-xl ring-1 shadow-indigo-900/10 ring-slate-200 sm:rounded-3xl ${
                                 // video dibatasi lebarnya agar tidak terlalu tinggi di desktop
-                                videoAsHero ? "mx-auto max-w-5xl" : ""
+                                videoId ? "mx-auto max-w-5xl" : ""
                             }`}
                         >
-                            {videoAsHero ? (
+                            {videoId ? (
                                 <YoutubePlayer
-                                    id={news.youtube_id!}
+                                    id={videoId}
                                     title={news.title}
                                 />
                             ) : news.image ? (
@@ -382,21 +391,14 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                     )}
                                 </div>
 
-                                {/* Video pendukung */}
-                                {videoInArticle && (
-                                    <div className="mt-10 border-t border-slate-100 pt-8">
-                                        <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-indigo-950">
-                                            <Play className="h-4 w-4 fill-current text-indigo-600" />
-                                            Video terkait
-                                        </h2>
-
-                                        <div className="overflow-hidden rounded-2xl ring-1 ring-slate-200">
-                                            <YoutubePlayer
-                                                id={news.youtube_id!}
-                                                title={news.title}
-                                            />
-                                        </div>
-                                    </div>
+                                {/* Foto berita (posisi atas dipakai video) */}
+                                {videoId && news.image && (
+                                    <img
+                                        src={news.image}
+                                        alt={news.title}
+                                        loading="lazy"
+                                        className="mt-10 w-full rounded-2xl ring-1 ring-slate-200"
+                                    />
                                 )}
                             </div>
                         </Reveal>
@@ -569,7 +571,7 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                             alt={featuredRelated.title}
                                             className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                         />
-                                        {featuredRelated.youtube_id && (
+                                        {videoIdOf(featuredRelated) && (
                                             <VideoBadge />
                                         )}
                                     </div>
@@ -625,7 +627,7 @@ export default function DetailBerita({ news, related = [] }: Props) {
                                                         alt={item.title}
                                                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                                                     />
-                                                    {item.youtube_id && (
+                                                    {videoIdOf(item) && (
                                                         <VideoBadge />
                                                     )}
                                                 </div>

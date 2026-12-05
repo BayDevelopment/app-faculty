@@ -152,11 +152,19 @@ class NewsController extends Controller
 
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
+            'youtube_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:~^https?://(www\.|m\.)?(youtu\.be/|youtube\.com/(watch\?(.*&)?v=|embed/|shorts/|live/))[\w-]{11}~',
+            ],
+
             'published_at' => ['nullable', 'date'],
             'is_published' => ['required', 'boolean'],
         ], [
             'slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.',
             'slug.unique' => 'Slug sudah dipakai berita lain.',
+            'youtube_url.regex' => 'Link YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=XXXXXXXXXXX',
         ]);
     }
 

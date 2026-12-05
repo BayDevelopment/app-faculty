@@ -27,6 +27,7 @@ type News = {
     category: string;
     image: string | null;
     youtube_id?: string | null;
+    youtube_url?: string | null;
     published_at: string;
 };
 
@@ -72,12 +73,22 @@ const formatDate = (date: string) =>
         year: "numeric",
     });
 
+/** ID video dari youtube_id, atau diambil dari youtube_url. */
+const videoIdOf = (item: News) =>
+    item.youtube_id ||
+    item.youtube_url?.match(
+        /(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/,
+    )?.[1] ||
+    null;
+
 /** Gambar utama dulu; bila kosong, pakai thumbnail video YouTube. */
-const coverOf = (item: News) =>
-    item.image ??
-    (item.youtube_id
-        ? `https://i.ytimg.com/vi/${item.youtube_id}/hqdefault.jpg`
-        : null);
+const coverOf = (item: News) => {
+    const id = videoIdOf(item);
+
+    return (
+        item.image || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null)
+    );
+};
 
 /* ------------------------------------------------------------------ */
 /* PAGE                                                               */
@@ -316,7 +327,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                     </span>
 
                                                     {/* Penanda video */}
-                                                    {item.youtube_id && (
+                                                    {videoIdOf(item) && (
                                                         <span
                                                             title="Berita berisi video"
                                                             className="absolute right-4 bottom-4 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-white shadow-md backdrop-blur-sm"

@@ -58,8 +58,6 @@ class News extends Model
     /**
      * ID video (11 karakter) dari link YouTube biasa.
      * Mendukung watch?v=, youtu.be/, embed/, shorts/, dan live/.
-     * Memakai $this->attributes agar tidak error pada query yang tidak
-     * men-select kolom youtube_url (mis. saat strict mode aktif).
      */
     protected function youtubeId(): Attribute
     {
