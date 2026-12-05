@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Faculty;
+use App\Services\ApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,42 +32,79 @@ class FacultyController extends Controller
         return Inertia::render('faculties/index', [
             'faculties' => $faculties,
             'filters' => $request->only('search'),
+            // id fakultas yang sedang punya pengajuan menunggu
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', Faculty::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id'),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    /** Operator: diajukan dulu. */
+    public function store(Request $request, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
 
         if ($request->hasFile('hero_image')) {
-            $data['hero_image'] = $request->file('hero_image')->store('faculties', 'public');
+            $data['hero_image'] = $request->file('hero_image')
+                ->store($isSuper ? 'faculties' : 'pending/faculties', 'public');
         }
 
-        Faculty::create($data);
+        if ($isSuper) {
+            Faculty::create($data);
+            $message = 'Fakultas berhasil ditambahkan.';
+        } else {
+            $approval->submit(Faculty::class, 'create', $data, $request->user());
+            $message = 'Pengajuan fakultas baru dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('faculties.index')
-            ->with('success', 'Fakultas berhasil ditambahkan.');
+            ->with('success', $message);
     }
 
-    public function update(Request $request, Faculty $faculty): RedirectResponse
+    /** Operator: diajukan dulu. */
+    public function update(Request $request, Faculty $faculty, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
+        $oldImage = $faculty->getRawOriginal('hero_image');
 
         if ($request->hasFile('hero_image')) {
-            if ($faculty->hero_image) {
-                Storage::disk('public')->delete($faculty->hero_image);
-            }
-            $data['hero_image'] = $request->file('hero_image')->store('faculties', 'public');
+            $data['hero_image'] = $request->file('hero_image')
+                ->store($isSuper ? 'faculties' : 'pending/faculties', 'public');
         } else {
             unset($data['hero_image']); // pertahankan gambar lama
         }
 
-        $faculty->update($data);
+        if ($isSuper) {
+            $faculty->update($data);
+
+            // Gambar lama dihapus setelah data berhasil disimpan
+            if (isset($data['hero_image']) && $oldImage) {
+                Storage::disk('public')->delete($oldImage);
+            }
+
+            $message = 'Fakultas berhasil diperbarui.';
+        } else {
+            try {
+                $approval->submit(Faculty::class, 'update', $data, $request->user(), $faculty);
+            } catch (ValidationException $e) {
+                // Pengajuan ditolak sistem: buang gambar yang terlanjur diunggah
+                if (isset($data['hero_image'])) {
+                    Storage::disk('public')->delete($data['hero_image']);
+                }
+
+                throw $e;
+            }
+
+            $message = 'Pengajuan perubahan dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('faculties.index', $request->only('page', 'search'))
-            ->with('success', 'Fakultas berhasil diperbarui.');
+            ->with('success', $message);
     }
 
     public function destroy(Faculty $faculty): RedirectResponse
@@ -88,8 +128,8 @@ class FacultyController extends Controller
         // Bersihkan misi kosong sebelum divalidasi
         $request->merge([
             'missions' => array_values(array_filter(
-                array_map(fn ($m) => is_string($m) ? trim($m) : '', (array) $request->input('missions', [])),
-                fn ($m) => $m !== ''
+                array_map(fn($m) => is_string($m) ? trim($m) : '', (array) $request->input('missions', [])),
+                fn($m) => $m !== ''
             )),
         ]);
 

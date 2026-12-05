@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApprovalRequest;
 use App\Models\News;
+use App\Services\ApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -44,77 +46,93 @@ class NewsController extends Controller
                     ->pluck('category')
                     ->values(),
             ],
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', News::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id')
+                ->values(),
         ]);
     }
 
-    /**
-     * Menyimpan berita baru.
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ApprovalService $approvals): RedirectResponse
     {
-        $data = $this->validated($request);
+        $user = $request->user();
 
+        $data = $this->validated($request);
         $data['slug'] = $data['slug'] ?: $this->uniqueSlug($data['title']);
         $data = $this->normalizePublishing($request, $data);
-        $data['image'] = $request->hasFile('image')
-            ? $request->file('image')->store('news', 'public')
-            : null;
+        $data['image'] = $this->storeImage($request, $user->isSuperAdmin());
 
-        News::create($data);
+        if ($user->isSuperAdmin()) {
+            News::create($data);
+
+            return redirect()
+                ->route('admin.news.index')
+                ->with('success', 'Berita berhasil ditambahkan.');
+        }
+
+        $this->submitOrCleanup($approvals, 'create', $data, $user);
 
         return redirect()
             ->route('admin.news.index')
-            ->with('success', 'Berita berhasil ditambahkan.');
+            ->with('success', 'Berita diajukan, menunggu persetujuan superadmin.');
     }
 
-    /**
-     * Memperbarui berita.
-     */
-    public function update(Request $request, News $news): RedirectResponse
+    public function update(Request $request, News $news, ApprovalService $approvals): RedirectResponse
     {
-        $data = $this->validated($request, $news);
+        $user = $request->user();
 
-        // slug dikosongkan saat edit: pertahankan slug lama agar URL tidak berubah
+        $data = $this->validated($request, $news);
         $data['slug'] = $data['slug'] ?: $news->slug;
         $data = $this->normalizePublishing($request, $data);
 
-        $oldImage = $news->getRawOriginal('image');
-
         if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('news', 'public');
+            $data['image'] = $this->storeImage($request, $user->isSuperAdmin());
         } else {
-            unset($data['image']);
+            unset($data['image']); // jangan menimpa gambar lama
         }
 
-        $news->update($data);
+        if ($user->isSuperAdmin()) {
+            $oldImage = $news->getRawOriginal('image');
+            $news->update($data);
 
-        if (isset($data['image'])) {
-            $this->deleteImage($oldImage);
+            if (isset($data['image'])) {
+                $this->deleteImage($oldImage);
+            }
+
+            return redirect()
+                ->route('admin.news.index', $request->only('page', 'search'))
+                ->with('success', 'Berita berhasil diperbarui.');
         }
+
+        $this->submitOrCleanup($approvals, 'update', $data, $user, $news);
 
         return redirect()
             ->route('admin.news.index', $request->only('page', 'search'))
-            ->with('success', 'Berita berhasil diperbarui.');
+            ->with('success', 'Perubahan diajukan, menunggu persetujuan superadmin.');
     }
 
-    /**
-     * Menghapus berita beserta gambarnya.
-     */
-    public function destroy(News $news): RedirectResponse
+    public function destroy(Request $request, News $news, ApprovalService $approvals): RedirectResponse
     {
-        $image = $news->getRawOriginal('image');
+        $user = $request->user();
 
-        $news->delete();
-        $this->deleteImage($image);
+        if ($user->isSuperAdmin()) {
+            $image = $news->getRawOriginal('image');
+            $news->delete();
+            $this->deleteImage($image);
+
+            return redirect()
+                ->route('admin.news.index')
+                ->with('success', 'Berita berhasil dihapus.');
+        }
+
+        $approvals->submit(News::class, 'delete', null, $user, $news);
 
         return redirect()
             ->route('admin.news.index')
-            ->with('success', 'Berita berhasil dihapus.');
+            ->with('success', 'Penghapusan diajukan, menunggu persetujuan superadmin.');
     }
 
-    /**
-     * Validasi data berita.
-     */
     private function validated(Request $request, ?News $news = null): array
     {
         return $request->validate([
@@ -132,12 +150,7 @@ class NewsController extends Controller
             'content' => ['required', 'string', 'max:100000'],
             'category' => ['nullable', 'string', 'max:100'],
 
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:2048',
-            ],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
             'published_at' => ['nullable', 'date'],
             'is_published' => ['required', 'boolean'],
@@ -147,10 +160,6 @@ class NewsController extends Controller
         ]);
     }
 
-    /**
-     * Berita yang diterbitkan tanpa tanggal memakai tanggal hari ini,
-     * karena halaman publik hanya menampilkan berita bertanggal.
-     */
     private function normalizePublishing(Request $request, array $data): array
     {
         $data['is_published'] = $request->boolean('is_published');
@@ -162,9 +171,6 @@ class NewsController extends Controller
         return $data;
     }
 
-    /**
-     * Membuat slug unik dari judul.
-     */
     private function uniqueSlug(string $title): string
     {
         $base = Str::slug($title) ?: 'berita';
@@ -179,9 +185,28 @@ class NewsController extends Controller
         return $slug;
     }
 
-    /**
-     * Hapus file gambar lokal (URL eksternal seperti Unsplash dilewati).
-     */
+    /** Superadmin: folder final. Operator: folder sementara pending/news. */
+    private function storeImage(Request $request, bool $isSuperAdmin): ?string
+    {
+        if (! $request->hasFile('image')) {
+            return null;
+        }
+
+        return $request->file('image')
+            ->store($isSuperAdmin ? 'news' : 'pending/news', 'public');
+    }
+
+    /** Kalau pengajuan gagal, file yang sudah diupload dibuang. */
+    private function submitOrCleanup(ApprovalService $approvals, string $action, array $data, $user, ?News $news = null): void
+    {
+        try {
+            $approvals->submit(News::class, $action, $data, $user, $news);
+        } catch (\Throwable $e) {
+            $this->deleteImage($data['image'] ?? null);
+            throw $e;
+        }
+    }
+
     private function deleteImage(?string $path): void
     {
         if ($path && ! str_starts_with($path, 'http')) {

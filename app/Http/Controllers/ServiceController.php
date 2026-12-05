@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Service;
+use App\Services\ApprovalService;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,49 +56,76 @@ class ServiceController extends Controller
             'options' => [
                 'icons' => self::ICONS,
             ],
+            // id layanan yang sedang punya pengajuan ubah/hapus
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', Service::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id'),
         ]);
     }
 
     /**
-     * Menyimpan service baru.
+     * Menyimpan service baru (operator: diajukan dulu).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
 
-        Service::create($data);
+        if ($request->user()->isSuperAdmin()) {
+            Service::create($data);
+            $message = 'Layanan berhasil ditambahkan.';
+        } else {
+            $approval->submit(Service::class, 'create', $data, $request->user());
+            $message = 'Pengajuan layanan baru dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('services.index')
-            ->with('success', 'Layanan berhasil ditambahkan.');
+            ->with('success', $message);
     }
 
     /**
-     * Memperbarui service.
+     * Memperbarui service (operator: diajukan dulu).
      */
     public function update(
         Request $request,
-        Service $service
+        Service $service,
+        ApprovalService $approval
     ): RedirectResponse {
         $data = $this->validated($request);
 
-        $service->update($data);
+        if ($request->user()->isSuperAdmin()) {
+            $service->update($data);
+            $message = 'Layanan berhasil diperbarui.';
+        } else {
+            $approval->submit(Service::class, 'update', $data, $request->user(), $service);
+            $message = 'Pengajuan perubahan dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('services.index', $request->only('page', 'search'))
-            ->with('success', 'Layanan berhasil diperbarui.');
+            ->with('success', $message);
     }
 
     /**
-     * Menghapus service.
+     * Menghapus service (operator: diajukan dulu).
      */
-    public function destroy(Service $service): RedirectResponse
-    {
-        $service->delete();
+    public function destroy(
+        Request $request,
+        Service $service,
+        ApprovalService $approval
+    ): RedirectResponse {
+        if ($request->user()->isSuperAdmin()) {
+            $service->delete();
+            $message = 'Layanan berhasil dihapus.';
+        } else {
+            $approval->submit(Service::class, 'delete', null, $request->user(), $service);
+            $message = 'Pengajuan penghapusan dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('services.index')
-            ->with('success', 'Layanan berhasil dihapus.');
+            ->with('success', $message);
     }
 
     /**
@@ -105,25 +134,9 @@ class ServiceController extends Controller
     private function validated(Request $request): array
     {
         return $request->validate([
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'icon' => [
-                'required',
-                'string',
-                'max:30',
-                Rule::in(self::ICONS),
-            ],
-
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:255'],
+            'icon' => ['required', 'string', 'max:30', Rule::in(self::ICONS)],
             'url' => [
                 'bail',
                 'nullable',
@@ -156,18 +169,8 @@ class ServiceController extends Controller
                     }
                 },
             ],
-
-            'sort_order' => [
-                'required',
-                'integer',
-                'min:0',
-                'max:65535',
-            ],
-
-            'is_active' => [
-                'required',
-                'boolean',
-            ],
+            'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
+            'is_active' => ['required', 'boolean'],
         ]);
     }
 }

@@ -4,7 +4,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Program;
+use App\Models\User;
+use App\Services\ApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -65,9 +68,17 @@ class ProgramController extends Controller
                 'degrees' => self::DEGREES,
                 'accreditations' => self::ACCREDITATIONS,
             ],
+
+            // id prodi yang sedang punya pengajuan update/delete
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', Program::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id')
+                ->values(),
         ]);
     }
 
+    /** Halaman publik: tidak diubah. */
     public function show(Program $program): Response
     {
         // prodi nonaktif tidak boleh dibuka dari halaman publik
@@ -113,30 +124,37 @@ class ProgramController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ApprovalService $approvals): RedirectResponse
     {
+        $user = $request->user();
+
         $data = $this->validated($request);
 
         // slug kosong -> dibuat otomatis dari nama
         $data['slug'] = $data['slug'] ?? $this->uniqueSlug($data['name']);
 
-        foreach (self::FILE_FIELDS as $field => $dir) {
-            if ($request->hasFile($field)) {
-                $data[$field] = $request->file($field)->store($dir, 'public');
-            } else {
-                unset($data[$field]);
-            }
+        // superadmin: folder final. operator: pending/ sampai disetujui.
+        $data = $this->handleFiles($request, $data, $user->isSuperAdmin());
+
+        if ($user->isSuperAdmin()) {
+            Program::create($data);
+
+            return redirect()
+                ->route('programs.index')
+                ->with('success', 'Program studi berhasil ditambahkan.');
         }
 
-        Program::create($data);
+        $this->submitOrCleanup($approvals, 'create', $data, $user);
 
         return redirect()
             ->route('programs.index')
-            ->with('success', 'Program studi berhasil ditambahkan.');
+            ->with('success', 'Program studi diajukan, menunggu persetujuan superadmin.');
     }
 
-    public function update(Request $request, Program $program): RedirectResponse
+    public function update(Request $request, Program $program, ApprovalService $approvals): RedirectResponse
     {
+        $user = $request->user();
+
         $data = $this->validated($request, $program);
 
         // slug kosong saat edit -> pertahankan slug lama (URL publik tidak berubah)
@@ -144,43 +162,108 @@ class ProgramController extends Controller
             unset($data['slug']);
         }
 
-        $oldFiles = [];
+        // file yang tidak diganti tidak ikut di $data (file lama dipertahankan)
+        $data = $this->handleFiles($request, $data, $user->isSuperAdmin());
 
-        foreach (self::FILE_FIELDS as $field => $dir) {
-            if ($request->hasFile($field)) {
-                $oldFiles[] = $program->{$field};
-                $data[$field] = $request->file($field)->store($dir, 'public');
-            } else {
-                unset($data[$field]); // pertahankan file lama
+        if ($user->isSuperAdmin()) {
+            $oldFiles = [];
+
+            foreach (array_keys(self::FILE_FIELDS) as $field) {
+                if (isset($data[$field])) {
+                    $oldFiles[] = $program->{$field};
+                }
             }
+
+            $program->update($data);
+
+            // hapus file lama hanya setelah update berhasil
+            foreach (array_filter($oldFiles) as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return redirect()
+                ->route('programs.index', $request->only('page', 'search'))
+                ->with('success', 'Program studi berhasil diperbarui.');
         }
 
-        $program->update($data);
-
-        // hapus file lama hanya setelah update berhasil
-        foreach (array_filter($oldFiles) as $path) {
-            Storage::disk('public')->delete($path);
-        }
+        $this->submitOrCleanup($approvals, 'update', $data, $user, $program);
 
         return redirect()
             ->route('programs.index', $request->only('page', 'search'))
-            ->with('success', 'Program studi berhasil diperbarui.');
+            ->with('success', 'Perubahan diajukan, menunggu persetujuan superadmin.');
     }
 
-    public function destroy(Program $program): RedirectResponse
+    public function destroy(Request $request, Program $program, ApprovalService $approvals): RedirectResponse
     {
-        $files = array_filter([$program->hero_image, $program->head_photo]);
+        $user = $request->user();
 
-        $program->delete();
+        if ($user->isSuperAdmin()) {
+            $files = array_filter([$program->hero_image, $program->head_photo]);
 
-        foreach ($files as $path) {
-            Storage::disk('public')->delete($path);
+            $program->delete();
+
+            foreach ($files as $path) {
+                Storage::disk('public')->delete($path);
+            }
+
+            return redirect()
+                ->route('programs.index', $request->only('page', 'search'))
+                ->with('success', 'Program studi berhasil dihapus.');
         }
 
+        $approvals->submit(Program::class, 'delete', null, $user, $program);
+
         return redirect()
-            ->route('programs.index', request()->only('page', 'search'))
-            ->with('success', 'Program studi berhasil dihapus.');
+            ->route('programs.index', $request->only('page', 'search'))
+            ->with('success', 'Penghapusan diajukan, menunggu persetujuan superadmin.');
     }
+
+    /* ------------------------------------------------------------------ */
+    /*  Helper approval                                                     */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * Simpan file upload dan ganti objek file di $data dengan path string.
+     * Field tanpa upload dibuang supaya file lama tidak tertimpa.
+     */
+    private function handleFiles(Request $request, array $data, bool $final): array
+    {
+        foreach (self::FILE_FIELDS as $field => $dir) {
+            if ($request->hasFile($field)) {
+                $data[$field] = $request->file($field)
+                    ->store($final ? $dir : "pending/{$dir}", 'public');
+            } else {
+                unset($data[$field]);
+            }
+        }
+
+        return $data;
+    }
+
+    /** Kalau pengajuan gagal (mis. masih ada pending), file yang sudah diupload dibuang. */
+    private function submitOrCleanup(
+        ApprovalService $approvals,
+        string $action,
+        array $data,
+        User $user,
+        ?Program $program = null
+    ): void {
+        try {
+            $approvals->submit(Program::class, $action, $data, $user, $program);
+        } catch (\Throwable $e) {
+            foreach (array_keys(self::FILE_FIELDS) as $field) {
+                if (! empty($data[$field])) {
+                    Storage::disk('public')->delete($data[$field]);
+                }
+            }
+
+            throw $e;
+        }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Validasi & normalisasi                                              */
+    /* ------------------------------------------------------------------ */
 
     /**
      * Validasi bersama untuk store & update.

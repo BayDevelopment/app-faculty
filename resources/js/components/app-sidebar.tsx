@@ -1,22 +1,21 @@
 // resources/js/components/app-sidebar.tsx
-import { Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from "@inertiajs/react";
 import {
     BarChart3,
-    BookOpen,
     Building2,
+    ClipboardCheck,
+    ClipboardList,
     FileText,
-    FolderGit2,
     GraduationCap,
     Images,
     LayoutGrid,
     MessageSquareQuote,
     Users,
     Wrench,
-} from 'lucide-react';
+} from "lucide-react";
 
-import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
-import { NavUser } from '@/components/nav-user';
+import AppLogo from "@/components/app-logo";
+import { NavUser } from "@/components/nav-user";
 import {
     Sidebar,
     SidebarContent,
@@ -27,47 +26,63 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-} from '@/components/ui/sidebar';
-import { cn } from '@/lib/utils';
-import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+} from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
+import { dashboard } from "@/routes";
+import type { NavItem } from "@/types";
 
 /* ------------------------------------------------------------------ */
 /*  MENU                                                                */
 /* ------------------------------------------------------------------ */
 
-const mainNavItems: NavItem[] = [
+/** NavItem + badge angka opsional (mis. jumlah pengajuan pending). */
+type SidebarItem = NavItem & { badge?: number };
+
+const mainNavItems: SidebarItem[] = [
     {
-        title: 'Dashboard',
+        title: "Dashboard",
         href: dashboard(),
         icon: LayoutGrid,
     },
 ];
 
-const contentNavItems: NavItem[] = [
-    { title: 'Fakultas', href: '/fakultas', icon: Building2 },
-    { title: 'Foto Beranda', href: '/foto-beranda', icon: Images },
-    { title: 'Program Studi', href: '/prodi', icon: GraduationCap },
-    { title: 'Layanan', href: '/layanan', icon: Wrench },
-    { title: 'Berita', href: '/kelola-berita', icon: FileText },
-    { title: 'Testimonial', href: '/testimonial', icon: MessageSquareQuote },
-    { title: 'Statistik', href: '/statistik', icon: BarChart3 },
+/** Tampil untuk semua user login (superadmin dan operator). */
+const contentNavItems: SidebarItem[] = [
+    { title: "Fakultas", href: "/fakultas", icon: Building2 },
+    { title: "Foto Beranda", href: "/foto-beranda", icon: Images },
+    { title: "Program Studi", href: "/prodi", icon: GraduationCap },
+    { title: "Layanan", href: "/layanan", icon: Wrench },
+    { title: "Berita", href: "/kelola-berita", icon: FileText },
+    { title: "Testimonial", href: "/testimonial", icon: MessageSquareQuote },
+    { title: "Statistik", href: "/statistik", icon: BarChart3 },
 ];
 
-const managementNavItems: NavItem[] = [
-    { title: 'Pengguna', href: '/users', icon: Users },
+/** Khusus operator. */
+const operatorNavItems: SidebarItem[] = [
+    { title: "Pengajuan Saya", href: "/pengajuan-saya", icon: ClipboardList },
+];
+
+/** Khusus superadmin (badge Persetujuan diisi di komponen). */
+const superAdminNavItems = (pendingCount: number): SidebarItem[] => [
+    {
+        title: "Persetujuan",
+        href: "/persetujuan",
+        icon: ClipboardCheck,
+        badge: pendingCount,
+    },
+    { title: "Pengguna", href: "/users", icon: Users },
 ];
 
 /* ------------------------------------------------------------------ */
 /*  HELPER                                                              */
 /* ------------------------------------------------------------------ */
 
-const hrefOf = (href: NavItem['href']) =>
-    typeof href === 'string' ? href : href.url;
+const hrefOf = (href: NavItem["href"]) =>
+    typeof href === "string" ? href : href.url;
 
 /** Aktif jika URL sekarang sama dengan menu, atau berada di bawahnya (/fakultas/1). */
 const isActiveUrl = (current: string, href: string) => {
-    const path = current.split('?')[0];
+    const path = current.split("?")[0];
 
     return path === href || path.startsWith(`${href}/`);
 };
@@ -77,22 +92,22 @@ const isActiveUrl = (current: string, href: string) => {
 /* ------------------------------------------------------------------ */
 
 const navButton = cn(
-    'group/nav relative h-10 gap-3 rounded-xl px-3 text-[13.5px] font-medium',
-    'text-slate-600 transition-all duration-200 dark:text-slate-300',
+    "group/nav relative h-10 gap-3 rounded-xl px-3 text-[13.5px] font-medium",
+    "text-slate-600 transition-all duration-200 dark:text-slate-300",
     // hover: geser sedikit, latar indigo lembut
-    'hover:translate-x-1 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-sm',
-    'dark:hover:bg-white/10 dark:hover:text-white',
+    "hover:translate-x-1 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-sm",
+    "dark:hover:bg-white/10 dark:hover:text-white",
     // aktif: gradasi + glow
-    'data-[active=true]:bg-gradient-to-r data-[active=true]:from-indigo-700 data-[active=true]:to-indigo-500',
-    'data-[active=true]:font-semibold data-[active=true]:text-white',
-    'data-[active=true]:shadow-lg data-[active=true]:shadow-indigo-600/30',
-    'data-[active=true]:hover:translate-x-0 data-[active=true]:hover:text-white',
+    "data-[active=true]:bg-gradient-to-r data-[active=true]:from-indigo-700 data-[active=true]:to-indigo-500",
+    "data-[active=true]:font-semibold data-[active=true]:text-white",
+    "data-[active=true]:shadow-lg data-[active=true]:shadow-indigo-600/30",
+    "data-[active=true]:hover:translate-x-0 data-[active=true]:hover:text-white",
     // sidebar menciut jadi ikon: jangan geser
-    'group-data-[collapsible=icon]:hover:translate-x-0',
+    "group-data-[collapsible=icon]:hover:translate-x-0",
 );
 
 const groupLabel =
-    'px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500';
+    "px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500";
 
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN                                                            */
@@ -100,23 +115,48 @@ const groupLabel =
 
 function ActiveDot({ active }: { active: boolean }) {
     return (
-        <span className="relative ml-auto flex size-2 shrink-0 overflow-visible! group-data-[collapsible=icon]:hidden">
+        <span className="relative flex size-2 shrink-0 overflow-visible!">
             {active && (
                 <span className="absolute inline-flex size-full animate-ping rounded-full bg-teal-300 opacity-70" />
             )}
             <span
                 className={cn(
-                    'relative inline-flex size-2 rounded-full transition-all duration-200',
+                    "relative inline-flex size-2 rounded-full transition-all duration-200",
                     active
-                        ? 'bg-teal-300 shadow-[0_0_10px_2px_rgba(94,234,212,0.85)]'
-                        : 'scale-0 bg-indigo-400 group-hover/nav:scale-100',
+                        ? "bg-teal-300 shadow-[0_0_10px_2px_rgba(94,234,212,0.85)]"
+                        : "scale-0 bg-indigo-400 group-hover/nav:scale-100",
                 )}
             />
         </span>
     );
 }
 
-function NavSection({ label, items }: { label?: string; items: NavItem[] }) {
+function CountBadge({ count, active }: { count: number; active: boolean }) {
+    if (count <= 0) {
+        return null;
+    }
+
+    return (
+        <span
+            className={cn(
+                "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
+                active
+                    ? "bg-white text-indigo-700"
+                    : "bg-amber-400 text-amber-950",
+            )}
+        >
+            {count > 99 ? "99+" : count}
+        </span>
+    );
+}
+
+function NavSection({
+    label,
+    items,
+}: {
+    label?: string;
+    items: SidebarItem[];
+}) {
     const { url } = usePage();
 
     return (
@@ -144,7 +184,15 @@ function NavSection({ label, items }: { label?: string; items: NavItem[] }) {
                                         <item.icon className="size-4 transition-transform duration-200 group-hover/nav:scale-110 group-hover/nav:-rotate-6" />
                                     )}
                                     <span>{item.title}</span>
-                                    <ActiveDot active={active} />
+                                    <span className="ml-auto flex items-center gap-2 group-data-[collapsible=icon]:hidden">
+                                        {item.badge != null && (
+                                            <CountBadge
+                                                count={item.badge}
+                                                active={active}
+                                            />
+                                        )}
+                                        <ActiveDot active={active} />
+                                    </span>
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
@@ -156,6 +204,13 @@ function NavSection({ label, items }: { label?: string; items: NavItem[] }) {
 }
 
 export function AppSidebar() {
+    const { auth, pendingCount } = usePage<{
+        auth: { user: { is_superadmin: boolean } | null };
+        pendingCount: number | null;
+    }>().props;
+
+    const isSuper = auth.user?.is_superadmin ?? false;
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             {/* Logo / Header */}
@@ -178,7 +233,15 @@ export function AppSidebar() {
             <SidebarContent>
                 <NavSection items={mainNavItems} />
                 <NavSection label="Konten Website" items={contentNavItems} />
-                <NavSection label="Manajemen" items={managementNavItems} />
+
+                {isSuper ? (
+                    <NavSection
+                        label="Manajemen"
+                        items={superAdminNavItems(pendingCount ?? 0)}
+                    />
+                ) : (
+                    <NavSection label="Pengajuan" items={operatorNavItems} />
+                )}
             </SidebarContent>
 
             {/* Footer bawaan */}

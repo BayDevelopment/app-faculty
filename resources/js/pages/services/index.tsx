@@ -36,6 +36,9 @@ import {
 /** Sesuaikan dengan prefix route layanan di routes/web.php. */
 const BASE_URL = "/layanan";
 
+/** Halaman pengajuan milik user (route approvals.mine). */
+const MY_APPROVALS_URL = "/pengajuan-saya";
+
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
 /* ------------------------------------------------------------------ */
@@ -62,6 +65,8 @@ type Props = {
     };
     filters: { search?: string };
     options: { icons: string[] };
+    /** id layanan yang sedang punya pengajuan update/delete (pending). */
+    pendingIds: number[];
 };
 
 type ServiceForm = {
@@ -315,10 +320,20 @@ function Pagination({ links }: { links: PaginationLink[] }) {
 /*  HALAMAN                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function ServiceIndex({ services, filters, options }: Props) {
-    const { flash } = usePage<{
+export default function ServiceIndex({
+    services,
+    filters,
+    options,
+    pendingIds,
+}: Props) {
+    const { flash, auth } = usePage<{
         flash?: { success?: string; error?: string };
+        auth: { user: { is_superadmin: boolean } };
     }>().props;
+
+    /** Superadmin langsung menyimpan, operator mengajukan untuk disetujui. */
+    const isSuper = auth.user.is_superadmin;
+    const pending = new Set(pendingIds ?? []);
 
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Service | null>(null);
@@ -387,10 +402,12 @@ export default function ServiceIndex({ services, filters, options }: Props) {
 
                 Swal.fire({
                     icon: "success",
-                    title: "Berhasil!",
-                    text: editing
-                        ? "Layanan berhasil diperbarui."
-                        : "Layanan berhasil ditambahkan.",
+                    title: isSuper ? "Berhasil!" : "Diajukan!",
+                    text: isSuper
+                        ? editing
+                            ? "Layanan berhasil diperbarui."
+                            : "Layanan berhasil ditambahkan."
+                        : "Menunggu persetujuan superadmin. Pantau statusnya di menu Pengajuan Saya.",
                     confirmButtonText: "OK",
                     buttonsStyling: false,
                     customClass: {
@@ -425,10 +442,12 @@ export default function ServiceIndex({ services, filters, options }: Props) {
         Swal.fire({
             icon: "warning",
             iconHtml: trashIcon,
-            title: "Hapus layanan ini?",
-            html: `Data <b class="text-indigo-950 dark:text-white">${esc(s.title)}</b> akan dihapus permanen dan tidak dapat dikembalikan.`,
+            title: isSuper ? "Hapus layanan ini?" : "Ajukan penghapusan?",
+            html: isSuper
+                ? `Data <b class="text-indigo-950 dark:text-white">${esc(s.title)}</b> akan dihapus permanen dan tidak dapat dikembalikan.`
+                : `Penghapusan <b class="text-indigo-950 dark:text-white">${esc(s.title)}</b> akan diajukan ke superadmin. Layanan tetap tampil sampai disetujui.`,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus",
+            confirmButtonText: isSuper ? "Ya, hapus" : "Ya, ajukan",
             cancelButtonText: "Batal",
             reverseButtons: true,
             focusCancel: true,
@@ -437,7 +456,15 @@ export default function ServiceIndex({ services, filters, options }: Props) {
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
-                router.delete(`${BASE_URL}/${s.id}`, { preserveScroll: true });
+                router.delete(`${BASE_URL}/${s.id}`, {
+                    preserveScroll: true,
+                    onError: (errs) =>
+                        Swal.fire({
+                            icon: "error",
+                            title: "Gagal",
+                            text: errs.approval ?? "Terjadi kesalahan.",
+                        }),
+                });
             }
         });
     };
@@ -486,6 +513,19 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                     Kelola daftar layanan beserta ikon, tautan,
                                     dan urutan tampil di website.
                                 </p>
+
+                                {!isSuper && (
+                                    <p className="mt-3 text-sm text-indigo-100">
+                                        Perubahan kamu akan tayang setelah
+                                        disetujui superadmin.{" "}
+                                        <Link
+                                            href={MY_APPROVALS_URL}
+                                            className="font-semibold underline"
+                                        >
+                                            Lihat Pengajuan Saya
+                                        </Link>
+                                    </p>
+                                )}
                             </div>
 
                             <button
@@ -494,7 +534,7 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                 className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-indigo-900 transition hover:bg-teal-300 hover:text-indigo-950"
                             >
                                 <Plus className="h-4 w-4" />
-                                Tambah Layanan
+                                {isSuper ? "Tambah Layanan" : "Ajukan Layanan"}
                             </button>
                         </div>
                     </section>
@@ -583,96 +623,125 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                                         </tr>
                                     )}
 
-                                    {services.data.map((s, i) => (
-                                        <tr
-                                            key={s.id}
-                                            className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
-                                        >
-                                            <td
-                                                className={`px-5 py-4 tabular-nums ${bodyCls}`}
+                                    {services.data.map((s, i) => {
+                                        const isPending = pending.has(s.id);
+                                        const locked = isPending && !isSuper;
+
+                                        return (
+                                            <tr
+                                                key={s.id}
+                                                className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
                                             >
-                                                {(services.from ?? 1) + i}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <IconTile name={s.icon} />
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <p className="font-semibold text-indigo-950 dark:text-white">
-                                                    {s.title}
-                                                </p>
-                                                <p
-                                                    className={`${mutedCls} line-clamp-2 max-w-md`}
+                                                <td
+                                                    className={`px-5 py-4 tabular-nums ${bodyCls}`}
                                                 >
-                                                    {plainText(s.description)}
-                                                </p>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                {s.url ? (
-                                                    <a
-                                                        href={s.url}
-                                                        target="_blank"
-                                                        rel="noreferrer"
-                                                        title={s.url}
-                                                        className="inline-flex max-w-[14rem] items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+                                                    {(services.from ?? 1) + i}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <IconTile name={s.icon} />
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <p className="font-semibold text-indigo-950 dark:text-white">
+                                                        {s.title}
+                                                    </p>
+                                                    <p
+                                                        className={`${mutedCls} line-clamp-2 max-w-md`}
                                                     >
-                                                        <span className="truncate">
-                                                            {s.url.replace(
-                                                                /^https?:\/\//,
-                                                                "",
-                                                            )}
+                                                        {plainText(
+                                                            s.description,
+                                                        )}
+                                                    </p>
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    {s.url ? (
+                                                        <a
+                                                            href={s.url}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            title={s.url}
+                                                            className="inline-flex max-w-[14rem] items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+                                                        >
+                                                            <span className="truncate">
+                                                                {s.url.replace(
+                                                                    /^https?:\/\//,
+                                                                    "",
+                                                                )}
+                                                            </span>
+                                                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                                        </a>
+                                                    ) : (
+                                                        <span
+                                                            className={mutedCls}
+                                                        >
+                                                            —
                                                         </span>
-                                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                                                    </a>
-                                                ) : (
-                                                    <span className={mutedCls}>
-                                                        —
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td
-                                                className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
-                                            >
-                                                {s.sort_order}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Pill
-                                                    color={
-                                                        s.is_active
-                                                            ? "teal"
-                                                            : "slate"
-                                                    }
+                                                    )}
+                                                </td>
+                                                <td
+                                                    className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
                                                 >
-                                                    {s.is_active
-                                                        ? "Aktif"
-                                                        : "Nonaktif"}
-                                                </Pill>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex justify-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        title="Edit"
-                                                        onClick={() =>
-                                                            openEdit(s)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
-                                                    >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        title="Hapus"
-                                                        onClick={() =>
-                                                            confirmDelete(s)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                                    {s.sort_order}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <Pill
+                                                            color={
+                                                                s.is_active
+                                                                    ? "teal"
+                                                                    : "slate"
+                                                            }
+                                                        >
+                                                            {s.is_active
+                                                                ? "Aktif"
+                                                                : "Nonaktif"}
+                                                        </Pill>
+                                                        {isPending && (
+                                                            <Pill color="amber">
+                                                                Menunggu
+                                                                persetujuan
+                                                            </Pill>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex justify-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            title={
+                                                                locked
+                                                                    ? "Masih ada pengajuan pending"
+                                                                    : "Edit"
+                                                            }
+                                                            disabled={locked}
+                                                            onClick={() =>
+                                                                openEdit(s)
+                                                            }
+                                                            className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            title={
+                                                                locked
+                                                                    ? "Masih ada pengajuan pending"
+                                                                    : isSuper
+                                                                      ? "Hapus"
+                                                                      : "Ajukan penghapusan"
+                                                            }
+                                                            disabled={locked}
+                                                            onClick={() =>
+                                                                confirmDelete(s)
+                                                            }
+                                                            className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -696,12 +765,18 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                 >
                     <DialogHeader>
                         <DialogTitle className={titleCls}>
-                            {editing ? "Edit Layanan" : "Tambah Layanan"}
+                            {editing
+                                ? "Edit Layanan"
+                                : isSuper
+                                  ? "Tambah Layanan"
+                                  : "Ajukan Layanan"}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
-                            {editing
-                                ? "Perbarui data layanan lalu simpan perubahan."
-                                : "Lengkapi data layanan baru di bawah ini."}
+                            {!isSuper
+                                ? "Perubahan akan dikirim ke superadmin dan tayang setelah disetujui."
+                                : editing
+                                  ? "Perbarui data layanan lalu simpan perubahan."
+                                  : "Lengkapi data layanan baru di bawah ini."}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -778,10 +853,10 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                         <Field
                             label="Tautan"
                             error={errors.url}
-                            hint="Opsional. Gunakan alamat lengkap, diawali https://"
+                            hint="Opsional. Alamat https://, path seperti /kontak, atau #."
                         >
                             <input
-                                type="url"
+                                type="text"
                                 className={inputCls}
                                 value={form.data.url}
                                 placeholder="https://perpustakaan.kampus.ac.id"
@@ -862,6 +937,12 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                             </p>
                         )}
 
+                        {errors.approval && (
+                            <p className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+                                {errors.approval}
+                            </p>
+                        )}
+
                         <div className="flex justify-end gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
                             <button
                                 type="button"
@@ -878,9 +959,11 @@ export default function ServiceIndex({ services, filters, options }: Props) {
                             >
                                 {form.processing
                                     ? "Menyimpan..."
-                                    : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                    : !isSuper
+                                      ? "Ajukan"
+                                      : editing
+                                        ? "Simpan perubahan"
+                                        : "Simpan"}
                             </button>
                         </div>
                     </form>

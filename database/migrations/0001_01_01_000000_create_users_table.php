@@ -21,7 +21,7 @@ return new class extends Migration
             // Status akun
             $table->enum('status', ['active', 'non-active'])
                 ->default('active');
-
+            $table->string('role', 20)->default('operator');
             $table->rememberToken();
             $table->timestamps();
         });

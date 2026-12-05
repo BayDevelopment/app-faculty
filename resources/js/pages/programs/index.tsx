@@ -32,6 +32,9 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
+/** Halaman pengajuan milik user (route approvals.mine). */
+const MY_APPROVALS_URL = "/pengajuan-saya";
+
 /* ------------------------------------------------------------------ */
 /*  IMAGE CROP HELPERS                                                  */
 /* ------------------------------------------------------------------ */
@@ -127,6 +130,8 @@ type Props = {
     };
     filters: { search?: string };
     options: { degrees: string[]; accreditations: string[] };
+    /** id prodi yang sedang punya pengajuan update/delete (pending). */
+    pendingIds: number[];
 };
 
 /** Di form, mata kuliah per semester ditulis satu per baris (string). */
@@ -252,6 +257,16 @@ const swalDeleteClass = {
 const swalToastClass = {
     popup: "rounded-2xl! border! border-slate-200! bg-white! text-indigo-950! shadow-xl! dark:border-white/10! dark:bg-indigo-950! dark:text-white!",
     title: "text-sm! font-semibold!",
+};
+
+const swalInfoClass = {
+    popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
+    icon: "size-20!",
+    title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
+    htmlContainer:
+        "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
+    confirmButton:
+        "rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!",
 };
 
 const stagger = (i: number, cols = 3) => (i % cols) * 110;
@@ -683,10 +698,20 @@ function ImageAlertDialog({
 /*  HALAMAN                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function ProgramIndex({ programs, filters, options }: Props) {
-    const { flash } = usePage<{
+export default function ProgramIndex({
+    programs,
+    filters,
+    options,
+    pendingIds,
+}: Props) {
+    const { flash, auth } = usePage<{
         flash?: { success?: string; error?: string };
+        auth: { user: { is_superadmin: boolean } };
     }>().props;
+
+    /** Superadmin langsung menyimpan, operator mengajukan untuk disetujui. */
+    const isSuper = auth.user.is_superadmin;
+    const pending = new Set(pendingIds ?? []);
 
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Program | null>(null);
@@ -1031,21 +1056,15 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
 
                 Swal.fire({
                     icon: "success",
-                    title: "Berhasil!",
-                    text: editing
-                        ? "Program studi berhasil diperbarui."
-                        : "Program studi berhasil ditambahkan.",
+                    title: isSuper ? "Berhasil!" : "Diajukan!",
+                    text: isSuper
+                        ? editing
+                            ? "Program studi berhasil diperbarui."
+                            : "Program studi berhasil ditambahkan."
+                        : "Menunggu persetujuan superadmin. Pantau statusnya di menu Pengajuan Saya.",
                     confirmButtonText: "OK",
                     buttonsStyling: false,
-                    customClass: {
-                        popup: "rounded-3xl! border! border-slate-200! bg-white! p-8! shadow-2xl! dark:border-white/10! dark:bg-indigo-950!",
-                        icon: "size-20!",
-                        title: "text-xl! font-bold! text-indigo-950! dark:text-white!",
-                        htmlContainer:
-                            "text-sm! leading-relaxed! text-slate-500! dark:text-slate-400!",
-                        confirmButton:
-                            "rounded-xl! bg-indigo-700! px-5! py-2.5! text-sm! font-semibold! text-white! transition hover:bg-indigo-800!",
-                    },
+                    customClass: swalInfoClass,
                 });
             },
         };
@@ -1106,10 +1125,12 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
         Swal.fire({
             icon: "warning",
             iconHtml: trashIcon,
-            title: "Hapus program studi ini?",
-            html: `Data <b class="text-indigo-950 dark:text-white">${esc(p.name)} (${esc(p.degree)})</b> akan dihapus permanen beserta gambarnya dan tidak dapat dikembalikan.`,
+            title: isSuper ? "Hapus program studi ini?" : "Ajukan penghapusan?",
+            html: isSuper
+                ? `Data <b class="text-indigo-950 dark:text-white">${esc(p.name)} (${esc(p.degree)})</b> akan dihapus permanen beserta gambarnya dan tidak dapat dikembalikan.`
+                : `Penghapusan <b class="text-indigo-950 dark:text-white">${esc(p.name)} (${esc(p.degree)})</b> akan diajukan ke superadmin. Program studi tetap tampil sampai disetujui.`,
             showCancelButton: true,
-            confirmButtonText: "Ya, hapus",
+            confirmButtonText: isSuper ? "Ya, hapus" : "Ya, ajukan",
             cancelButtonText: "Batal",
             reverseButtons: true,
             focusCancel: true,
@@ -1118,7 +1139,18 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
             customClass: swalDeleteClass,
         }).then((result) => {
             if (result.isConfirmed) {
-                router.delete(`/prodi/${p.id}`, { preserveScroll: true });
+                router.delete(`/prodi/${p.id}`, {
+                    preserveScroll: true,
+                    onError: (errs) =>
+                        Swal.fire({
+                            icon: "error",
+                            title: "Gagal",
+                            text: errs.approval ?? "Terjadi kesalahan.",
+                            confirmButtonText: "OK",
+                            buttonsStyling: false,
+                            customClass: swalInfoClass,
+                        }),
+                });
             }
         });
     };
@@ -1168,6 +1200,19 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                                     dan kontak program studi yang tampil di
                                     website.
                                 </p>
+
+                                {!isSuper && (
+                                    <p className="mt-3 text-sm text-indigo-100">
+                                        Perubahan kamu akan tayang setelah
+                                        disetujui superadmin.{" "}
+                                        <Link
+                                            href={MY_APPROVALS_URL}
+                                            className="font-semibold underline"
+                                        >
+                                            Lihat Pengajuan Saya
+                                        </Link>
+                                    </p>
+                                )}
                             </div>
 
                             <button
@@ -1176,7 +1221,9 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                                 className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-indigo-900 transition hover:bg-teal-300 hover:text-indigo-950"
                             >
                                 <Plus className="h-4 w-4" />
-                                Tambah Program Studi
+                                {isSuper
+                                    ? "Tambah Program Studi"
+                                    : "Ajukan Program Studi"}
                             </button>
                         </div>
                     </section>
@@ -1276,105 +1323,131 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                                         </tr>
                                     )}
 
-                                    {programs.data.map((p, i) => (
-                                        <tr
-                                            key={p.id}
-                                            className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
-                                        >
-                                            <td
-                                                className={`px-5 py-4 tabular-nums ${bodyCls}`}
+                                    {programs.data.map((p, i) => {
+                                        const isPending = pending.has(p.id);
+                                        const locked = isPending && !isSuper;
+
+                                        return (
+                                            <tr
+                                                key={p.id}
+                                                className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
                                             >
-                                                {(programs.from ?? 1) + i}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Thumb
-                                                    key={p.hero_image}
-                                                    src={
-                                                        p.hero_image
-                                                            ? `/storage/${p.hero_image}`
-                                                            : null
-                                                    }
-                                                    alt={p.name}
-                                                />
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <p className="font-semibold text-indigo-950 dark:text-white">
-                                                        {p.name}
+                                                <td
+                                                    className={`px-5 py-4 tabular-nums ${bodyCls}`}
+                                                >
+                                                    {(programs.from ?? 1) + i}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <Thumb
+                                                        key={p.hero_image}
+                                                        src={
+                                                            p.hero_image
+                                                                ? `/storage/${p.hero_image}`
+                                                                : null
+                                                        }
+                                                        alt={p.name}
+                                                    />
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <p className="font-semibold text-indigo-950 dark:text-white">
+                                                            {p.name}
+                                                        </p>
+                                                        <Pill>{p.degree}</Pill>
+                                                    </div>
+                                                    <p className={mutedCls}>
+                                                        /{p.slug}
                                                     </p>
-                                                    <Pill>{p.degree}</Pill>
-                                                </div>
-                                                <p className={mutedCls}>
-                                                    /{p.slug}
-                                                </p>
-                                                {p.head_name && (
-                                                    <p
-                                                        className={`${mutedCls} line-clamp-1`}
-                                                    >
-                                                        Kaprodi: {p.head_name}
-                                                    </p>
-                                                )}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Pill
-                                                    color={accreditationColor(
-                                                        p.accreditation,
+                                                    {p.head_name && (
+                                                        <p
+                                                            className={`${mutedCls} line-clamp-1`}
+                                                        >
+                                                            Kaprodi:{" "}
+                                                            {p.head_name}
+                                                        </p>
                                                     )}
-                                                >
-                                                    {p.accreditation}
-                                                </Pill>
-                                            </td>
-                                            <td
-                                                className={`px-5 py-4 text-right tabular-nums ${bodyCls}`}
-                                            >
-                                                {p.student_count.toLocaleString(
-                                                    "id-ID",
-                                                )}
-                                            </td>
-                                            <td
-                                                className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
-                                            >
-                                                {p.sort_order}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Pill
-                                                    color={
-                                                        p.is_active
-                                                            ? "teal"
-                                                            : "slate"
-                                                    }
-                                                >
-                                                    {p.is_active
-                                                        ? "Aktif"
-                                                        : "Nonaktif"}
-                                                </Pill>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex justify-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        title="Edit"
-                                                        onClick={() =>
-                                                            openEdit(p)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <Pill
+                                                        color={accreditationColor(
+                                                            p.accreditation,
+                                                        )}
                                                     >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        title="Hapus"
-                                                        onClick={() =>
-                                                            confirmDelete(p)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                                        {p.accreditation}
+                                                    </Pill>
+                                                </td>
+                                                <td
+                                                    className={`px-5 py-4 text-right tabular-nums ${bodyCls}`}
+                                                >
+                                                    {p.student_count.toLocaleString(
+                                                        "id-ID",
+                                                    )}
+                                                </td>
+                                                <td
+                                                    className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
+                                                >
+                                                    {p.sort_order}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <Pill
+                                                            color={
+                                                                p.is_active
+                                                                    ? "teal"
+                                                                    : "slate"
+                                                            }
+                                                        >
+                                                            {p.is_active
+                                                                ? "Aktif"
+                                                                : "Nonaktif"}
+                                                        </Pill>
+                                                        {isPending && (
+                                                            <Pill color="amber">
+                                                                Menunggu
+                                                                persetujuan
+                                                            </Pill>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex justify-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            title={
+                                                                locked
+                                                                    ? "Masih ada pengajuan pending"
+                                                                    : "Edit"
+                                                            }
+                                                            disabled={locked}
+                                                            onClick={() =>
+                                                                openEdit(p)
+                                                            }
+                                                            className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            title={
+                                                                locked
+                                                                    ? "Masih ada pengajuan pending"
+                                                                    : isSuper
+                                                                      ? "Hapus"
+                                                                      : "Ajukan penghapusan"
+                                                            }
+                                                            disabled={locked}
+                                                            onClick={() =>
+                                                                confirmDelete(p)
+                                                            }
+                                                            className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -1402,12 +1475,16 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                         <DialogTitle className={titleCls}>
                             {editing
                                 ? "Edit Program Studi"
-                                : "Tambah Program Studi"}
+                                : isSuper
+                                  ? "Tambah Program Studi"
+                                  : "Ajukan Program Studi"}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
-                            {editing
-                                ? "Perbarui data program studi lalu simpan perubahan."
-                                : "Lengkapi data program studi baru di bawah ini."}
+                            {isSuper
+                                ? editing
+                                    ? "Perbarui data program studi lalu simpan perubahan."
+                                    : "Lengkapi data program studi baru di bawah ini."
+                                : "Perubahan akan dikirim ke superadmin dan tayang setelah disetujui."}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1936,6 +2013,12 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             </p>
                         )}
 
+                        {errors.approval && (
+                            <p className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+                                {errors.approval}
+                            </p>
+                        )}
+
                         <div className="flex justify-end gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
                             <button
                                 type="button"
@@ -1952,9 +2035,11 @@ export default function ProgramIndex({ programs, filters, options }: Props) {
                             >
                                 {form.processing
                                     ? "Menyimpan..."
-                                    : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                    : isSuper
+                                      ? editing
+                                          ? "Simpan perubahan"
+                                          : "Simpan"
+                                      : "Ajukan"}
                             </button>
                         </div>
                     </form>

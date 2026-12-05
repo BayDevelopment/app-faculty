@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Testimonial;
+use App\Services\ApprovalService;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -42,60 +45,91 @@ class TestimonialController extends Controller
         return Inertia::render('testimonial/index', [
             'testimonials' => $testimonials,
             'filters' => $request->only('search'),
+            // id testimonial yang sedang punya pengajuan menunggu
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', Testimonial::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id'),
         ]);
     }
 
     /**
-     * Menyimpan testimonial baru.
+     * Menyimpan testimonial baru (operator: diajukan dulu).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
 
         $data['is_active'] = $request->boolean('is_active');
+        // Foto dari operator ditahan di pending/ sampai disetujui
         $data['photo'] = $request->hasFile('photo')
-            ? $request->file('photo')->store('testimonials', 'public')
+            ? $request->file('photo')->store($isSuper ? 'testimonials' : 'pending/testimonials', 'public')
             : null;
 
-        Testimonial::create($data);
+        if ($isSuper) {
+            Testimonial::create($data);
+            $message = 'Testimonial berhasil ditambahkan.';
+        } else {
+            $approval->submit(Testimonial::class, 'create', $data, $request->user());
+            $message = 'Pengajuan testimonial baru dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('testimonials.index')
-            ->with('success', 'Testimonial berhasil ditambahkan.');
+            ->with('success', $message);
     }
 
     /**
-     * Memperbarui testimonial.
+     * Memperbarui testimonial (operator: diajukan dulu).
      */
     public function update(
         Request $request,
-        Testimonial $testimonial
+        Testimonial $testimonial,
+        ApprovalService $approval
     ): RedirectResponse {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
 
         $data['is_active'] = $request->boolean('is_active');
 
         $oldPhoto = $testimonial->getRawOriginal('photo');
 
         if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('testimonials', 'public');
+            $data['photo'] = $request->file('photo')
+                ->store($isSuper ? 'testimonials' : 'pending/testimonials', 'public');
         } else {
             unset($data['photo']);
         }
 
-        $testimonial->update($data);
+        if ($isSuper) {
+            $testimonial->update($data);
 
-        if (isset($data['photo'])) {
-            $this->deletePhoto($oldPhoto);
+            if (isset($data['photo'])) {
+                $this->deletePhoto($oldPhoto);
+            }
+
+            $message = 'Testimonial berhasil diperbarui.';
+        } else {
+            try {
+                $approval->submit(Testimonial::class, 'update', $data, $request->user(), $testimonial);
+            } catch (ValidationException $e) {
+                // Pengajuan ditolak sistem: buang foto yang terlanjur diunggah
+                $this->deletePhoto($data['photo'] ?? null);
+
+                throw $e;
+            }
+
+            $message = 'Pengajuan perubahan dikirim ke superadmin.';
         }
 
         return redirect()
             ->route('testimonials.index', $request->only('page', 'search'))
-            ->with('success', 'Testimonial berhasil diperbarui.');
+            ->with('success', $message);
     }
 
     /**
-     * Menghapus testimonial beserta fotonya.
+     * Menghapus testimonial beserta fotonya (khusus superadmin, dijaga di routes).
      */
     public function destroy(Testimonial $testimonial): RedirectResponse
     {

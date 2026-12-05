@@ -40,6 +40,9 @@ import {
 const BASE_URL = "/testimonial";
 const QUOTE_MAX = 1000;
 
+/** Halaman pengajuan milik user (route approvals.mine). */
+const MY_APPROVALS_URL = "/pengajuan-saya";
+
 /* ------------------------------------------------------------------ */
 /*  TYPES                                                               */
 /* ------------------------------------------------------------------ */
@@ -69,6 +72,8 @@ type Props = {
         total: number;
     };
     filters: { search?: string };
+    /** id testimonial yang sedang punya pengajuan menunggu. */
+    pendingIds: number[];
 };
 
 type TestimonialForm = {
@@ -508,10 +513,19 @@ function Pagination({ links }: { links: PaginationLink[] }) {
 /*  HALAMAN                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function TestimonialIndex({ testimonials, filters }: Props) {
-    const { flash } = usePage<{
+export default function TestimonialIndex({
+    testimonials,
+    filters,
+    pendingIds,
+}: Props) {
+    const { flash, auth } = usePage<{
         flash?: { success?: string; error?: string };
+        auth: { user: { is_superadmin: boolean } };
     }>().props;
+
+    /** Superadmin langsung menyimpan, operator mengajukan untuk disetujui. */
+    const isSuper = auth.user.is_superadmin;
+    const pending = new Set(pendingIds ?? []);
 
     const [open, setOpen] = useState(false);
     const [editing, setEditing] = useState<Testimonial | null>(null);
@@ -597,10 +611,12 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
 
                 Swal.fire({
                     icon: "success",
-                    title: "Berhasil!",
-                    text: editing
-                        ? "Testimonial berhasil diperbarui."
-                        : "Testimonial berhasil ditambahkan.",
+                    title: isSuper ? "Berhasil!" : "Diajukan!",
+                    text: isSuper
+                        ? editing
+                            ? "Testimonial berhasil diperbarui."
+                            : "Testimonial berhasil ditambahkan."
+                        : "Menunggu persetujuan superadmin. Pantau statusnya di menu Pengajuan Saya.",
                     confirmButtonText: "OK",
                     buttonsStyling: false,
                     customClass: {
@@ -692,6 +708,19 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                     Kelola kutipan alumni yang tampil di bagian
                                     “Kata alumni” pada website.
                                 </p>
+
+                                {!isSuper && (
+                                    <p className="mt-3 text-sm text-indigo-100">
+                                        Perubahan kamu akan tayang setelah
+                                        disetujui superadmin.{" "}
+                                        <Link
+                                            href={MY_APPROVALS_URL}
+                                            className="font-semibold underline"
+                                        >
+                                            Lihat Pengajuan Saya
+                                        </Link>
+                                    </p>
+                                )}
                             </div>
 
                             <button
@@ -700,7 +729,9 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                 className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-indigo-900 transition hover:bg-teal-300 hover:text-indigo-950"
                             >
                                 <Plus className="h-4 w-4" />
-                                Tambah Testimonial
+                                {isSuper
+                                    ? "Tambah Testimonial"
+                                    : "Ajukan Testimonial"}
                             </button>
                         </div>
                     </section>
@@ -788,91 +819,115 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                                         </tr>
                                     )}
 
-                                    {testimonials.data.map((t, i) => (
-                                        <tr
-                                            key={t.id}
-                                            className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
-                                        >
-                                            <td
-                                                className={`px-5 py-4 tabular-nums ${bodyCls}`}
+                                    {testimonials.data.map((t, i) => {
+                                        const isPending = pending.has(t.id);
+                                        const locked = isPending && !isSuper;
+
+                                        return (
+                                            <tr
+                                                key={t.id}
+                                                className="transition hover:bg-slate-50/80 dark:hover:bg-white/[0.03]"
                                             >
-                                                {(testimonials.from ?? 1) + i}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex items-center gap-3">
-                                                    <Avatar
-                                                        key={t.photo}
-                                                        src={t.photo}
-                                                        name={t.name}
-                                                    />
-                                                    <div className="min-w-0">
-                                                        <div className="flex flex-wrap items-center gap-2">
-                                                            <p className="font-semibold text-indigo-950 dark:text-white">
-                                                                {t.name}
+                                                <td
+                                                    className={`px-5 py-4 tabular-nums ${bodyCls}`}
+                                                >
+                                                    {(testimonials.from ?? 1) +
+                                                        i}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex items-center gap-3">
+                                                        <Avatar
+                                                            key={t.photo}
+                                                            src={t.photo}
+                                                            name={t.name}
+                                                        />
+                                                        <div className="min-w-0">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <p className="font-semibold text-indigo-950 dark:text-white">
+                                                                    {t.name}
+                                                                </p>
+                                                                <Pill>
+                                                                    {t.batch}
+                                                                </Pill>
+                                                            </div>
+                                                            <p
+                                                                className={`${mutedCls} line-clamp-1`}
+                                                            >
+                                                                {t.job},{" "}
+                                                                {t.company}
                                                             </p>
-                                                            <Pill>
-                                                                {t.batch}
-                                                            </Pill>
                                                         </div>
-                                                        <p
-                                                            className={`${mutedCls} line-clamp-1`}
-                                                        >
-                                                            {t.job}, {t.company}
-                                                        </p>
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <p
-                                                    className={`${mutedCls} line-clamp-2 max-w-sm`}
-                                                >
-                                                    {stripHtml(t.quote)}
-                                                </p>
-                                            </td>
-                                            <td
-                                                className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
-                                            >
-                                                {t.sort_order}
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <Pill
-                                                    color={
-                                                        t.is_active
-                                                            ? "teal"
-                                                            : "slate"
-                                                    }
-                                                >
-                                                    {t.is_active
-                                                        ? "Aktif"
-                                                        : "Nonaktif"}
-                                                </Pill>
-                                            </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex justify-center gap-2">
-                                                    <button
-                                                        type="button"
-                                                        title="Edit"
-                                                        onClick={() =>
-                                                            openEdit(t)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <p
+                                                        className={`${mutedCls} line-clamp-2 max-w-sm`}
                                                     >
-                                                        <Pencil className="h-4 w-4" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        title="Hapus"
-                                                        onClick={() =>
-                                                            confirmDelete(t)
-                                                        }
-                                                        className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                                        {stripHtml(t.quote)}
+                                                    </p>
+                                                </td>
+                                                <td
+                                                    className={`px-5 py-4 text-center tabular-nums ${bodyCls}`}
+                                                >
+                                                    {t.sort_order}
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex flex-wrap items-center gap-1.5">
+                                                        <Pill
+                                                            color={
+                                                                t.is_active
+                                                                    ? "teal"
+                                                                    : "slate"
+                                                            }
+                                                        >
+                                                            {t.is_active
+                                                                ? "Aktif"
+                                                                : "Nonaktif"}
+                                                        </Pill>
+                                                        {isPending && (
+                                                            <Pill color="amber">
+                                                                Menunggu
+                                                                persetujuan
+                                                            </Pill>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex justify-center gap-2">
+                                                        <button
+                                                            type="button"
+                                                            title={
+                                                                locked
+                                                                    ? "Masih ada pengajuan pending"
+                                                                    : "Edit"
+                                                            }
+                                                            disabled={locked}
+                                                            onClick={() =>
+                                                                openEdit(t)
+                                                            }
+                                                            className="grid h-9 w-9 place-items-center rounded-xl bg-amber-100 text-amber-700 transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-amber-500/20 dark:text-amber-300 dark:hover:bg-amber-500/30"
+                                                        >
+                                                            <Pencil className="h-4 w-4" />
+                                                        </button>
+                                                        {isSuper && (
+                                                            <button
+                                                                type="button"
+                                                                title="Hapus"
+                                                                onClick={() =>
+                                                                    confirmDelete(
+                                                                        t,
+                                                                    )
+                                                                }
+                                                                className="grid h-9 w-9 place-items-center rounded-xl bg-rose-100 text-rose-700 transition hover:bg-rose-200 dark:bg-rose-500/20 dark:text-rose-300 dark:hover:bg-rose-500/30"
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -900,12 +955,16 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                         <DialogTitle className={titleCls}>
                             {editing
                                 ? "Edit Testimonial"
-                                : "Tambah Testimonial"}
+                                : isSuper
+                                  ? "Tambah Testimonial"
+                                  : "Ajukan Testimonial"}
                         </DialogTitle>
                         <DialogDescription className={mutedCls}>
-                            {editing
-                                ? "Perbarui data testimonial lalu simpan perubahan."
-                                : "Lengkapi data testimonial alumni di bawah ini."}
+                            {!isSuper
+                                ? "Perubahan akan dikirim ke superadmin dan tayang setelah disetujui."
+                                : editing
+                                  ? "Perbarui data testimonial lalu simpan perubahan."
+                                  : "Lengkapi data testimonial alumni di bawah ini."}
                         </DialogDescription>
                     </DialogHeader>
 
@@ -1054,6 +1113,12 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                             </p>
                         )}
 
+                        {errors.approval && (
+                            <p className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
+                                {errors.approval}
+                            </p>
+                        )}
+
                         <div className="flex justify-end gap-3 border-t border-slate-200 pt-5 dark:border-white/10">
                             <button
                                 type="button"
@@ -1070,9 +1135,11 @@ export default function TestimonialIndex({ testimonials, filters }: Props) {
                             >
                                 {form.processing
                                     ? "Menyimpan..."
-                                    : editing
-                                      ? "Simpan perubahan"
-                                      : "Simpan"}
+                                    : !isSuper
+                                      ? "Ajukan"
+                                      : editing
+                                        ? "Simpan perubahan"
+                                        : "Simpan"}
                             </button>
                         </div>
                     </form>

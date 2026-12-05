@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ApprovalRequest;
 use App\Models\Stat;
+use App\Services\ApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -37,36 +40,49 @@ class StatController extends Controller
         return Inertia::render('stats/index', [
             'stats' => $stats,
             'filters' => $request->only('search'),
+            // id statistik yang sedang punya pengajuan menunggu
+            'pendingIds' => ApprovalRequest::pending()
+                ->where('model_type', Stat::class)
+                ->whereNotNull('model_id')
+                ->pluck('model_id'),
         ]);
     }
 
     /**
-     * Menyimpan statistik baru.
+     * Menyimpan statistik baru (operator: diajukan dulu).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
 
         $data['is_active'] = $request->boolean('is_active');
 
         // Ikon dipilih: gambar tidak dipakai (dan tidak ikut diunggah).
         $data['image'] = empty($data['icon']) && $request->hasFile('image')
-            ? $request->file('image')->store('stats', 'public')
+            ? $request->file('image')->store($isSuper ? 'stats' : 'pending/stats', 'public')
             : null;
 
-        Stat::create($data);
+        if ($isSuper) {
+            Stat::create($data);
+            $message = 'Statistik berhasil ditambahkan.';
+        } else {
+            $approval->submit(Stat::class, 'create', $data, $request->user());
+            $message = 'Pengajuan statistik baru dikirim ke superadmin.';
+        }
 
         return redirect()
             ->route('stats.index')
-            ->with('success', 'Statistik berhasil ditambahkan.');
+            ->with('success', $message);
     }
 
     /**
-     * Memperbarui statistik.
+     * Memperbarui statistik (operator: diajukan dulu).
      */
-    public function update(Request $request, Stat $stat): RedirectResponse
+    public function update(Request $request, Stat $stat, ApprovalService $approval): RedirectResponse
     {
         $data = $this->validated($request);
+        $isSuper = $request->user()->isSuperAdmin();
 
         $data['is_active'] = $request->boolean('is_active');
 
@@ -75,25 +91,41 @@ class StatController extends Controller
         if (! empty($data['icon'])) {
             $data['image'] = null; // pindah ke ikon
         } elseif ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('stats', 'public');
+            $data['image'] = $request->file('image')
+                ->store($isSuper ? 'stats' : 'pending/stats', 'public');
         } else {
             unset($data['image']); // pertahankan gambar lama
         }
 
-        $stat->update($data);
+        if ($isSuper) {
+            $stat->update($data);
 
-        // Hapus file lama bila gambar diganti atau dikosongkan.
-        if (array_key_exists('image', $data)) {
-            $this->deleteImage($oldImage);
+            // Hapus file lama bila gambar diganti atau dikosongkan.
+            if (array_key_exists('image', $data)) {
+                $this->deleteImage($oldImage);
+            }
+
+            $message = 'Statistik berhasil diperbarui.';
+        } else {
+            try {
+                $approval->submit(Stat::class, 'update', $data, $request->user(), $stat);
+            } catch (ValidationException $e) {
+                // Pengajuan ditolak sistem: buang gambar yang terlanjur diunggah
+                $this->deleteImage($data['image'] ?? null);
+
+                throw $e;
+            }
+
+            $message = 'Pengajuan perubahan dikirim ke superadmin.';
         }
 
         return redirect()
             ->route('stats.index', $request->only('page', 'search'))
-            ->with('success', 'Statistik berhasil diperbarui.');
+            ->with('success', $message);
     }
 
     /**
-     * Menghapus statistik beserta gambarnya.
+     * Menghapus statistik beserta gambarnya (khusus superadmin, dijaga di routes).
      */
     public function destroy(Stat $stat): RedirectResponse
     {
