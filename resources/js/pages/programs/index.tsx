@@ -274,15 +274,30 @@ const stagger = (i: number, cols = 3) => (i % cols) * 110;
 const toForm = (list: string[] | null | undefined) =>
     list?.length ? list : [""];
 
-/** Ikhtisar lama berupa teks biasa diubah jadi paragraf, supaya baris barunya tidak hilang. */
-const toHtml = (v: string | null) =>
-    !v || v.trimStart().startsWith("<")
-        ? (v ?? "")
-        : v
-              .split(/\n+/)
-              .map((line) => `<p>${esc(line)}</p>`)
-              .join("");
+const isEmptyHtml = (html: string) =>
+    html
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/g, "")
+        .trim() === "";
 
+/** Teks biasa lama diubah jadi paragraf, supaya baris barunya tidak hilang saat masuk ke editor. */
+const toHtml = (v: string | null) => {
+    const trimmed = v?.trim() ?? "";
+    if (!trimmed) {
+        return "";
+    }
+
+    if (trimmed.startsWith("<")) {
+        return v!;
+    }
+
+    return trimmed
+        .split(/\r?\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => `<p>${esc(line)}</p>`)
+        .join("");
+};
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN KECIL                                                      */
 /* ------------------------------------------------------------------ */
@@ -999,7 +1014,7 @@ export default function ProgramIndex({
             slug: p.slug,
             degree: p.degree,
             accreditation: p.accreditation,
-            description: p.description,
+            description: toHtml(p.description),
             hero_image: null,
             overview: toHtml(p.overview),
             vision: p.vision ?? "",
@@ -1605,13 +1620,15 @@ export default function ProgramIndex({
                             error={errors.description}
                             hint="Tulis ringkasan singkat 1–3 kalimat yang menjelaskan fokus dan keunggulan program studi. Tampil di kartu daftar program studi."
                         >
-                            <textarea
-                                rows={3}
-                                className={inputCls}
+                            <RichTextEditor
+                                key={`rte-desc-${editing?.id ?? "new"}`}
                                 value={form.data.description}
                                 placeholder="Contoh: Program studi yang mempersiapkan mahasiswa menjadi tenaga profesional di bidang teknologi informasi..."
-                                onChange={(e) =>
-                                    form.setData("description", e.target.value)
+                                onChange={(html) =>
+                                    form.setData(
+                                        "description",
+                                        isEmptyHtml(html) ? "" : html,
+                                    )
                                 }
                             />
                         </Field>
@@ -1622,13 +1639,13 @@ export default function ProgramIndex({
                             hint="Penjelasan lengkap untuk halaman detail."
                         >
                             <RichTextEditor
-                                key={editing?.id ?? "new"}
+                                key={`rte-overview-${editing?.id ?? "new"}`}
                                 value={form.data.overview}
                                 placeholder="Latar belakang, fokus keilmuan, dan keunggulan program studi..."
                                 onChange={(html) =>
                                     form.setData(
                                         "overview",
-                                        html === "<p></p>" ? "" : html,
+                                        isEmptyHtml(html) ? "" : html,
                                     )
                                 }
                             />

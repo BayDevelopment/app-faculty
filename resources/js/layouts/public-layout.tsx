@@ -133,13 +133,6 @@ function AuthActions({
                     <Link href="/login" onClick={onNavigate} className={ghost}>
                         Masuk
                     </Link>
-                    <Link
-                        href="/register"
-                        onClick={onNavigate}
-                        className={primary}
-                    >
-                        Daftar
-                    </Link>
                 </>
             )}
         </div>

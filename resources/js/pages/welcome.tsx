@@ -895,6 +895,9 @@ export default function Welcome(props: Props) {
                         <Reveal delay={240}>
                             <RichText
                                 content={faculty.description}
+                                tone="light"
+                                collapsible
+                                collapsedHeight={150}
                                 className="max-w-xl text-base sm:text-lg [&_div]:text-slate-600! [&_p]:text-slate-600! [&_h1]:text-indigo-950! [&_h2]:text-indigo-950! [&_h3]:text-indigo-950! [&_strong]:text-indigo-950! [&_a]:text-indigo-700! dark:[&_div]:text-slate-300! dark:[&_p]:text-slate-300! dark:[&_h1]:text-white! dark:[&_h2]:text-white! dark:[&_h3]:text-white! dark:[&_strong]:text-white! dark:[&_a]:text-indigo-300!"
                             />
                         </Reveal>
@@ -1082,25 +1085,41 @@ export default function Welcome(props: Props) {
                                     delay={stagger(i)}
                                     className="h-full"
                                 >
-                                    <Link
-                                        href={`/prodi/${p.slug}`}
-                                        className={`${cardCls} group flex h-full flex-col p-5 sm:p-6`}
+                                    <article
+                                        className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
                                     >
+                                        {/* BADGE */}
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="rounded-md bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                                            <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                                                 {p.degree}
                                             </span>
-                                            <span className="rounded-md bg-amber-50 dark:bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
+
+                                            <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                                                 Akreditasi {p.accreditation}
                                             </span>
                                         </div>
+
+                                        {/* NAMA PRODI */}
                                         <h3 className="mt-4 text-xl font-bold text-indigo-950 dark:text-white">
-                                            {p.name}
+                                            <Link
+                                                href={`/prodi/${p.slug}`}
+                                                className="transition hover:text-indigo-700 dark:hover:text-indigo-300"
+                                            >
+                                                {p.name}
+                                            </Link>
                                         </h3>
-                                        <p className="mt-2 flex-1 leading-relaxed text-slate-600 dark:text-slate-300">
-                                            {p.description}
-                                        </p>
-                                        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-white/10 pt-4 text-sm">
+
+                                        {/* DESKRIPSI RTE */}
+                                        <RichText
+                                            content={p.description}
+                                            tone="light"
+                                            collapsible
+                                            collapsedHeight={110}
+                                            className="mt-2 flex-1"
+                                        />
+
+                                        {/* FOOTER CARD */}
+                                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
                                             <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
                                                 <Users className="h-4 w-4" />
                                                 {formatNumber(
@@ -1108,27 +1127,33 @@ export default function Welcome(props: Props) {
                                                 )}{" "}
                                                 mahasiswa
                                             </span>
-                                            <span className="flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300">
-                                                Selengkapnya
+
+                                            <Link
+                                                href={`/prodi/${p.slug}`}
+                                                className="group inline-flex items-center gap-1 font-semibold text-indigo-700 transition hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-white"
+                                            >
+                                                Lihat detail
                                                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                                            </span>
+                                            </Link>
                                         </div>
-                                    </Link>
+                                    </article>
                                 </Reveal>
                             ))}
                         </div>
 
-                        <Pagination
-                            label="program studi"
-                            current={programs.current_page}
-                            last={programs.last_page}
-                            total={programs.total}
-                            from={programs.from}
-                            to={programs.to}
-                            onChange={(page) =>
-                                goToPage("prodi_page", "programs", page)
-                            }
-                        />
+                        {programs.last_page > 1 && (
+                            <Pagination
+                                current={programs.current_page}
+                                last={programs.last_page}
+                                from={programs.from}
+                                to={programs.to}
+                                total={programs.total}
+                                label="program studi"
+                                onChange={(page) =>
+                                    goToPage("prodi_page", "programs", page)
+                                }
+                            />
+                        )}
                     </div>
                 </section>
             )}
