@@ -101,6 +101,7 @@ type Program = {
     hero_image: string | null;
     overview: string | null;
     vision: string | null;
+    mission: string[] | null;
     duration: string | null;
     credits: number | null;
     head_name: string | null;
@@ -138,6 +139,7 @@ type Props = {
 type CurriculumFormItem = { semester: string; courses: string };
 
 type ListKey =
+    | "mission"
     | "competencies"
     | "career_prospects"
     | "facilities"
@@ -152,6 +154,7 @@ type ProgramForm = {
     hero_image: File | null;
     overview: string;
     vision: string;
+    mission: string[];
     duration: string;
     credits: string;
     head_name: string;
@@ -178,6 +181,7 @@ const emptyForm: ProgramForm = {
     hero_image: null,
     overview: "",
     vision: "",
+    mission: [""],
     duration: "",
     credits: "",
     head_name: "",
@@ -1018,6 +1022,7 @@ export default function ProgramIndex({
             hero_image: null,
             overview: toHtml(p.overview),
             vision: p.vision ?? "",
+            mission: toForm(p.mission),
             duration: p.duration ?? "",
             credits: p.credits != null ? String(p.credits) : "",
             head_name: p.head_name ?? "",
@@ -1044,8 +1049,11 @@ export default function ProgramIndex({
         resetFiles();
         clearHeroPreview();
         clearHeadPreview();
-        setHeroPreview(p.hero_image ? `/storage/${p.hero_image}` : null);
-        setHeadPreview(p.head_photo ? `/storage/${p.head_photo}` : null);
+        // data seeder memakai URL penuh, hasil upload memakai path storage
+        const toUrl = (v: string | null) =>
+            !v ? null : v.startsWith("http") ? v : `/storage/${v}`;
+        setHeroPreview(toUrl(p.hero_image));
+        setHeadPreview(toUrl(p.head_photo));
         setOpen(true);
     };
 
@@ -1662,6 +1670,15 @@ export default function ProgramIndex({
                                 }
                             />
                         </Field>
+
+                        <ListField
+                            label="Misi"
+                            values={form.data.mission}
+                            onChange={setList("mission")}
+                            placeholder="Contoh: Menyelenggarakan pendidikan yang berkualitas"
+                            addLabel="Tambah misi"
+                            errors={errorsFor("mission")}
+                        />
 
                         <Field label="Gambar Hero" error={errors.hero_image}>
                             <div className="space-y-3">

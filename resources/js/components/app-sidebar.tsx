@@ -94,8 +94,8 @@ const isActiveUrl = (current: string, href: string) => {
 const navButton = cn(
     "group/nav relative h-10 gap-3 rounded-xl px-3 text-[13.5px] font-medium",
     "text-slate-600 transition-all duration-200 dark:text-slate-300",
-    // hover: geser sedikit, latar indigo lembut
-    "hover:translate-x-1 hover:bg-indigo-50 hover:text-indigo-700 hover:shadow-sm",
+    // hover: geser sedikit, latar emas lembut
+    "hover:translate-x-1 hover:bg-teal-100 hover:text-indigo-700 hover:shadow-sm",
     "dark:hover:bg-white/10 dark:hover:text-white",
     // aktif: gradasi + glow
     "data-[active=true]:bg-gradient-to-r data-[active=true]:from-indigo-700 data-[active=true]:to-indigo-500",
@@ -107,7 +107,7 @@ const navButton = cn(
 );
 
 const groupLabel =
-    "px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500";
+    "px-3 text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-slate-500";
 
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN                                                            */
@@ -123,7 +123,7 @@ function ActiveDot({ active }: { active: boolean }) {
                 className={cn(
                     "relative inline-flex size-2 rounded-full transition-all duration-200",
                     active
-                        ? "bg-teal-300 shadow-[0_0_10px_2px_rgba(94,234,212,0.85)]"
+                        ? "bg-teal-300 shadow-[0_0_10px_2px_rgba(229,199,95,0.85)]"
                         : "scale-0 bg-indigo-400 group-hover/nav:scale-100",
                 )}
             />

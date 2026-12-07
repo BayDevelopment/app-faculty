@@ -1,14 +1,14 @@
-import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, GraduationCap } from 'lucide-react';
-import type { ReactNode } from 'react';
-import Blob from '@/components/blob';
-import Reveal from '@/components/reveal';
+import { Link, usePage } from "@inertiajs/react";
+import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
+import Blob from "@/components/blob";
+import Reveal from "@/components/reveal";
 
 type SharedFaculty = { name: string; university: string };
 
 const FALLBACK: SharedFaculty = {
-    name: 'Fakultas Teknik dan Sains',
-    university: 'Universitas Contoh Nusantara',
+    name: "Fakultas Teknik dan Sains",
+    university: "Universitas Contoh Nusantara",
 };
 
 type Props = {
@@ -26,17 +26,20 @@ function Brand({
 }) {
     return (
         <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-teal-400 text-white shadow-md">
-                <GraduationCap className="h-5 w-5" />
-            </span>
+            <img
+                src="/logo_unival.png"
+                alt={`Logo ${info.university}`}
+                className="h-12 w-12 shrink-0 object-contain"
+                draggable={false}
+            />
             <span className="leading-tight">
                 <span
-                    className={`block text-sm font-bold ${light ? 'text-white' : 'text-indigo-950'}`}
+                    className={`block text-sm font-bold ${light ? "text-white" : "text-indigo-950"}`}
                 >
                     {info.name}
                 </span>
                 <span
-                    className={`block text-xs ${light ? 'text-indigo-300' : 'text-slate-500'}`}
+                    className={`block text-xs ${light ? "text-indigo-300" : "text-slate-500"}`}
                 >
                     {info.university}
                 </span>

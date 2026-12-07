@@ -9,7 +9,7 @@ class ProgramDetailSeeder extends Seeder
 {
     public function run(): void
     {
-        $img = fn (string $id, int $w = 1400) => "https://images.unsplash.com/{$id}?auto=format&fit=crop&w={$w}&q=80";
+        $img = fn(string $id, int $w = 1400) => "https://images.unsplash.com/{$id}?auto=format&fit=crop&w={$w}&q=80";
 
         $headPhotos = [
             $img('photo-1560250097-0b93528c311a', 400),
@@ -20,7 +20,8 @@ class ProgramDetailSeeder extends Seeder
 
         $data = [
             'teknik-informatika' => [
-                'photo' => 'photo-1581093458791-9f3c3900df4b', 'head' => 'Dr. Hendra Wijaya, M.T.',
+                'photo' => 'photo-1581093458791-9f3c3900df4b',
+                'head' => 'Dr. Hendra Wijaya, M.T.',
                 'overview' => "Teknik Informatika membekali mahasiswa dengan dasar komputasi, rekayasa perangkat lunak, dan kecerdasan buatan.\n\nSejak semester lima, mahasiswa mengerjakan proyek nyata bersama perusahaan teknologi mitra, sehingga portofolio sudah terbentuk sebelum lulus.",
                 'vision' => 'Menjadi program studi informatika rujukan nasional yang menghasilkan lulusan siap kerja dan siap berwirausaha digital.',
                 'competencies' => ['Merancang dan membangun aplikasi web, seluler, dan sistem terdistribusi', 'Menerapkan kecerdasan buatan dan analisis data untuk menyelesaikan masalah nyata', 'Bekerja dalam tim pengembang dengan standar rekayasa perangkat lunak industri'],
@@ -29,7 +30,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Struktur Data', 'Algoritma dan Pemrograman Lanjut', 'Basis Data', 'Sistem Operasi', 'Rekayasa Perangkat Lunak', 'Jaringan Komputer', 'Pembelajaran Mesin', 'Pemrograman Web dan Seluler'],
             ],
             'teknik-elektro' => [
-                'photo' => 'photo-1581092918056-0c4c3acd3789', 'head' => 'Dr. Ir. Sinta Permatasari, M.Eng.',
+                'photo' => 'photo-1581092918056-0c4c3acd3789',
+                'head' => 'Dr. Ir. Sinta Permatasari, M.Eng.',
                 'overview' => "Teknik Elektro mempelajari sistem tenaga, elektronika, dan otomasi yang menggerakkan industri modern.\n\nPraktikum dilakukan di laboratorium milik fakultas dengan peralatan yang setara dengan yang dipakai di pabrik.",
                 'vision' => 'Menjadi program studi elektro unggul dalam energi, otomasi, dan sistem tertanam di tingkat Asia Tenggara.',
                 'competencies' => ['Merancang sistem tenaga listrik dan energi terbarukan', 'Membangun sistem kendali dan otomasi industri', 'Mengembangkan perangkat elektronika dan sistem tertanam'],
@@ -38,7 +40,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Rangkaian Listrik', 'Elektronika Analog', 'Elektronika Digital', 'Sistem Kendali', 'Mesin Listrik', 'Sistem Tenaga', 'Mikrokontroler', 'Sinyal dan Sistem'],
             ],
             'teknik-industri' => [
-                'photo' => 'photo-1581091226825-a6a2a5aee158', 'head' => 'Dr. Ir. Bambang Setiawan, M.T.',
+                'photo' => 'photo-1581091226825-a6a2a5aee158',
+                'head' => 'Dr. Ir. Bambang Setiawan, M.T.',
                 'overview' => "Teknik Industri merancang cara kerja yang efisien, dari lantai produksi sampai rantai pasok.\n\nMahasiswa belajar memperbaiki proses nyata lewat studi kasus dan magang di pabrik mitra.",
                 'vision' => 'Menjadi program studi teknik industri yang menghasilkan perancang sistem produksi dan logistik berdaya saing global.',
                 'competencies' => ['Menganalisis dan memperbaiki sistem produksi', 'Mengelola rantai pasok dan logistik', 'Menerapkan manajemen mutu dan keselamatan kerja'],
@@ -47,7 +50,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Perancangan Sistem Kerja', 'Penelitian Operasional', 'Perencanaan Produksi', 'Pengendalian Kualitas', 'Manajemen Rantai Pasok', 'Ergonomi', 'Simulasi Sistem', 'Tata Letak Fasilitas'],
             ],
             'sistem-informasi' => [
-                'photo' => 'photo-1532094349884-543bc11b234d', 'head' => 'Dr. Maya Anggraini, M.Kom.',
+                'photo' => 'photo-1532094349884-543bc11b234d',
+                'head' => 'Dr. Maya Anggraini, M.Kom.',
                 'overview' => "Sistem Informasi menghubungkan teknologi dengan kebutuhan bisnis dan organisasi.\n\nLulusan mampu menganalisis proses, merancang sistem, dan mengolah data menjadi keputusan.",
                 'vision' => 'Menjadi program studi sistem informasi yang menghasilkan analis dan pemimpin transformasi digital.',
                 'competencies' => ['Menganalisis kebutuhan bisnis dan merancang sistem informasi', 'Mengolah dan memvisualisasikan data untuk pengambilan keputusan', 'Mengelola proyek dan tata kelola teknologi informasi'],
@@ -56,7 +60,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Analisis dan Perancangan Sistem', 'Basis Data Lanjut', 'Sistem Enterprise', 'Manajemen Proyek TI', 'Business Intelligence', 'Tata Kelola TI', 'Keamanan Informasi', 'Interaksi Manusia dan Komputer'],
             ],
             'kimia-terapan' => [
-                'photo' => 'photo-1522202176988-66273c2fd55f', 'head' => 'Dr. Rahmat Hidayat, M.Si.',
+                'photo' => 'photo-1522202176988-66273c2fd55f',
+                'head' => 'Dr. Rahmat Hidayat, M.Si.',
                 'overview' => "Kimia Terapan berfokus pada analisis dan pengolahan material dengan standar laboratorium industri.\n\nMahasiswa terbiasa memakai instrumen analisis yang juga dipakai di perusahaan kimia dan farmasi.",
                 'vision' => 'Menjadi program vokasi kimia terapan yang menghasilkan analis dan teknisi laboratorium bersertifikat.',
                 'competencies' => ['Melakukan analisis kimia kualitatif dan kuantitatif', 'Mengoperasikan instrumen analisis modern', 'Menerapkan keselamatan kerja dan standar mutu laboratorium'],
@@ -65,7 +70,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Kimia Analitik', 'Kimia Organik', 'Kimia Fisika', 'Instrumentasi Analisis', 'Pengolahan Material', 'Kimia Lingkungan', 'Pengendalian Mutu', 'Keselamatan Laboratorium'],
             ],
             'teknik-sipil' => [
-                'photo' => 'photo-1523240795612-9a054b0db644', 'head' => 'Dr. Ir. Agus Nugroho, M.T.',
+                'photo' => 'photo-1523240795612-9a054b0db644',
+                'head' => 'Dr. Ir. Agus Nugroho, M.T.',
                 'overview' => "Teknik Sipil mempelajari perencanaan dan pembangunan infrastruktur, mulai dari gedung sampai jalan dan jembatan.\n\nPraktik lapangan dilakukan bersama kontraktor dan konsultan mitra.",
                 'vision' => 'Menjadi program studi teknik sipil yang menghasilkan perencana infrastruktur yang andal dan berwawasan lingkungan.',
                 'competencies' => ['Merencanakan struktur bangunan dan infrastruktur', 'Mengelola proyek konstruksi', 'Menganalisis tanah, air, dan transportasi'],
@@ -74,7 +80,8 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Mekanika Bahan', 'Analisis Struktur', 'Mekanika Tanah', 'Hidrolika', 'Beton Bertulang', 'Rekayasa Transportasi', 'Manajemen Konstruksi', 'Teknik Pondasi'],
             ],
             'matematika' => [
-                'photo' => 'photo-1485827404703-89b55fcc595e', 'head' => 'Dr. Lestari Handayani, M.Si.',
+                'photo' => 'photo-1485827404703-89b55fcc595e',
+                'head' => 'Dr. Lestari Handayani, M.Si.',
                 'overview' => "Matematika menjadi dasar bagi riset, analisis data, dan komputasi sains.\n\nMahasiswa dilatih berpikir logis dan memodelkan persoalan nyata menjadi persamaan yang bisa diselesaikan.",
                 'vision' => 'Menjadi program studi matematika yang unggul dalam pemodelan dan komputasi sains.',
                 'competencies' => ['Memodelkan masalah nyata secara matematis', 'Menganalisis data dengan metode statistika', 'Menerapkan komputasi numerik dan optimasi'],
@@ -83,7 +90,9 @@ class ProgramDetailSeeder extends Seeder
                 'core' => ['Aljabar Linear', 'Analisis Real', 'Persamaan Diferensial', 'Statistika Matematika', 'Metode Numerik', 'Optimasi', 'Pemodelan Matematika', 'Teori Peluang'],
             ],
             'magister-teknik' => [
-                'photo' => 'photo-1521737604893-d14cc237f11d', 'head' => 'Prof. Dr. Ir. Wahyu Pratama, M.Sc.', 'master' => true,
+                'photo' => 'photo-1521737604893-d14cc237f11d',
+                'head' => 'Prof. Dr. Ir. Wahyu Pratama, M.Sc.',
+                'master' => true,
                 'overview' => "Magister Teknik ditujukan bagi sarjana dan profesional yang ingin memperdalam riset terapan.\n\nPerkuliahan dijadwalkan fleksibel sehingga mahasiswa yang bekerja tetap bisa mengikuti.",
                 'vision' => 'Menjadi program magister yang melahirkan peneliti dan pemimpin inovasi teknik.',
                 'competencies' => ['Merancang dan melaksanakan penelitian terapan', 'Memimpin proyek inovasi lintas bidang', 'Menerbitkan hasil penelitian pada jurnal bereputasi'],
@@ -106,6 +115,11 @@ class ProgramDetailSeeder extends Seeder
                 'hero_image' => $img($d['photo']),
                 'overview' => $d['overview'],
                 'vision' => $d['vision'],
+                'mission' => [
+                    "Menyelenggarakan pendidikan {$program->name} berbasis praktik dan proyek nyata.",
+                    "Mengembangkan penelitian terapan di bidang {$program->name} yang bermanfaat bagi masyarakat.",
+                    'Memperluas kerja sama dengan industri, pemerintah, dan perguruan tinggi.',
+                ],
                 'duration' => $master ? '4 semester' : '8 semester',
                 'credits' => $master ? 42 : 144,
                 'head_name' => $d['head'],

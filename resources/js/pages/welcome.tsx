@@ -467,7 +467,7 @@ function EmptyContent({
     university?: string;
 }) {
     return (
-        <main className="grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950 px-6">
+        <main className="theme-public grid min-h-screen place-items-center bg-slate-50 dark:bg-slate-950 px-6">
             <div className="mx-auto max-w-xl text-center">
                 {/* Ikon "upss, kosong" */}
                 <div className="relative mx-auto grid h-28 w-28 place-items-center sm:h-32 sm:w-32">
@@ -852,663 +852,701 @@ export default function Welcome(props: Props) {
     }
 
     return (
-        <PublicLayout faculty={faculty}>
-            <Head title={faculty.name} />
+        <div className="theme-public">
+            <PublicLayout faculty={faculty}>
+                <Head title={faculty.name} />
 
-            {/* ============ HERO ============ */}
-            <section
-                id="beranda"
-                className="relative overflow-hidden bg-gradient-to-b from-sky-50 dark:from-slate-950 to-white dark:to-slate-900"
-            >
-                {/* garis-garis grid, memudar ke bawah */}
-                <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#dbe4ef_1px,transparent_1px),linear-gradient(to_bottom,#dbe4ef_1px,transparent_1px)] bg-[size:36px_36px] [mask-image:linear-gradient(to_bottom,black_55%,transparent)] dark:opacity-20"
-                />
-
-                {/* blob dekorasi */}
-                <Blob className="-top-24 -left-32 h-[28rem] w-[28rem] bg-gradient-to-br from-indigo-400/40 to-sky-300/30" />
-                <Blob className="top-10 right-[-8rem] h-[30rem] w-[30rem] bg-gradient-to-br from-teal-300/40 to-emerald-200/30" />
-                <Blob className="bottom-[-6rem] left-1/3 h-72 w-72 bg-gradient-to-br from-amber-200/50 to-orange-200/30" />
-
-                <div
-                    className={`${wrapCls} relative grid items-center gap-10 pt-28 pb-24 sm:pt-32 lg:gap-14 lg:pt-36 lg:pb-28 ${
-                        faculty.hero_image ? "lg:grid-cols-2" : ""
-                    }`}
-                >
-                    <div className="min-w-0">
-                        <Reveal>
-                            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-indigo-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3 py-1 text-xs font-semibold text-indigo-800 dark:text-indigo-200 sm:text-sm">
-                                <span className="h-2 w-2 shrink-0 rounded-full bg-teal-500" />
-                                <span className="truncate">
-                                    {faculty.university}
-                                </span>
-                            </p>
-                        </Reveal>
-
-                        <Reveal delay={120}>
-                            <h1 className="mt-5 text-3xl leading-[1.15] font-extrabold tracking-tight text-indigo-950 dark:text-white sm:text-4xl lg:text-5xl">
-                                {faculty.tagline}
-                            </h1>
-                        </Reveal>
-
-                        <Reveal delay={240}>
-                            <RichText
-                                content={faculty.description}
-                                tone="light"
-                                collapsible
-                                collapsedHeight={150}
-                                className="max-w-xl text-base sm:text-lg [&_div]:text-slate-600! [&_p]:text-slate-600! [&_h1]:text-indigo-950! [&_h2]:text-indigo-950! [&_h3]:text-indigo-950! [&_strong]:text-indigo-950! [&_a]:text-indigo-700! dark:[&_div]:text-slate-300! dark:[&_p]:text-slate-300! dark:[&_h1]:text-white! dark:[&_h2]:text-white! dark:[&_h3]:text-white! dark:[&_strong]:text-white! dark:[&_a]:text-indigo-300!"
-                            />
-                        </Reveal>
-
-                        <Reveal
-                            delay={360}
-                            className="mt-8 flex flex-col gap-3 sm:flex-row"
-                        >
-                            <a
-                                href="#prodi"
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
-                            >
-                                Lihat program studi
-                                <ArrowRight className="h-4 w-4" />
-                            </a>
-                            <a
-                                href="#visi-misi"
-                                className="inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/[0.04] px-6 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:border-indigo-300 dark:hover:border-indigo-400/50 hover:text-indigo-700 dark:hover:text-indigo-300"
-                            >
-                                Kenali fakultas
-                            </a>
-                        </Reveal>
-                    </div>
-
-                    {faculty.hero_image && (
-                        <Reveal
-                            delay={200}
-                            className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none"
-                        >
-                            <img
-                                src={storageUrl(faculty.hero_image)}
-                                alt={faculty.name}
-                                onError={hideBroken}
-                                className="h-auto w-full rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] shadow-lg"
-                            />
-                        </Reveal>
-                    )}
-                </div>
-            </section>
-
-            {/* ============ RINGKASAN (kartu menumpuk di hero) ============ */}
-            {stats.length > 0 && (
+                {/* ============ HERO ============ */}
                 <section
-                    aria-label="Ringkasan fakultas"
-                    className="relative z-10 -mt-14 pb-14 sm:-mt-16 sm:pb-16"
+                    id="beranda"
+                    className="relative overflow-hidden bg-gradient-to-b from-sky-50 dark:from-slate-950 to-white dark:to-slate-900"
                 >
-                    <div className={wrapCls}>
-                        <Reveal>
-                            <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-lg">
-                                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 bg-indigo-700 px-5 py-4 text-white sm:px-6">
-                                    <h2 className="text-base font-bold sm:text-lg">
-                                        Ringkasan Fakultas
-                                    </h2>
-                                    <span className="inline-flex items-center gap-2 text-xs font-medium text-indigo-100">
-                                        <span className="h-2 w-2 rounded-full bg-teal-300" />
-                                        Update berkala
-                                    </span>
-                                </div>
+                    {/* blob dekorasi */}
+                    <Blob className="-top-24 -left-32 h-[28rem] w-[28rem] bg-gradient-to-br from-indigo-400/40 to-sky-300/30" />
+                    <Blob className="top-10 right-[-8rem] h-[30rem] w-[30rem] bg-gradient-to-br from-teal-300/40 to-emerald-200/30" />
+                    <Blob className="bottom-[-6rem] left-1/3 h-72 w-72 bg-gradient-to-br from-amber-200/50 to-orange-200/30" />
 
-                                <div className="grid grid-cols-2 divide-slate-200 dark:divide-white/10 lg:grid-cols-4 lg:divide-x [&>*]:border-b [&>*]:border-slate-200 dark:[&>*]:border-white/10 lg:[&>*]:border-b-0 [&>*:nth-child(odd)]:border-r lg:[&>*:nth-child(odd)]:border-r-0">
-                                    {stats.map((s) => (
-                                        <article
-                                            key={s.id}
-                                            className="flex flex-col justify-between gap-4 p-5 sm:p-6"
-                                        >
-                                            <div className="flex items-start justify-between gap-3">
-                                                <p className="min-w-0 text-xs leading-snug font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
-                                                    {s.label}
-                                                </p>
-                                                {s.image ? (
-                                                    <img
-                                                        src={s.image}
-                                                        alt=""
-                                                        onError={hideBroken}
-                                                        className="h-9 w-9 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 object-cover"
-                                                    />
-                                                ) : (
-                                                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
-                                                        {(() => {
-                                                            const Icon =
-                                                                ICONS[
-                                                                    s.icon ?? ""
-                                                                ] ?? Building2;
-
-                                                            return (
-                                                                <Icon className="h-[18px] w-[18px]" />
-                                                            );
-                                                        })()}
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <p className="text-3xl leading-none font-extrabold tracking-tight text-indigo-950 dark:text-white tabular-nums sm:text-4xl">
-                                                <AnimatedNumber
-                                                    value={s.value}
-                                                />
-                                                {s.suffix}
-                                            </p>
-                                        </article>
-                                    ))}
-                                </div>
-                            </div>
-                        </Reveal>
-                    </div>
-                </section>
-            )}
-
-            {/* ============ VISI & MISI ============ */}
-            <section
-                id="visi-misi"
-                className={`bg-slate-50 dark:bg-slate-950 ${sectionCls}`}
-            >
-                <div className={wrapCls}>
-                    <SectionHeading
-                        title="Visi dan misi"
-                        text="Arah yang kami tuju dan cara kami mencapainya."
-                    />
-
-                    <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-5 lg:gap-8">
-                        <Reveal className="lg:col-span-2">
-                            <div className="h-full rounded-2xl bg-indigo-700 p-6 text-white sm:p-8">
-                                <h3 className="text-sm font-semibold text-indigo-200">
-                                    Visi
-                                </h3>
-                                <ClampText
-                                    text={faculty.vision}
-                                    lines={5}
-                                    className="mt-3"
-                                    textClassName="text-lg leading-relaxed font-medium break-words sm:text-xl"
-                                    buttonClassName="text-teal-200 hover:text-white"
-                                />
-                            </div>
-                        </Reveal>
-
-                        <div className="lg:col-span-3">
+                    <div
+                        className={`${wrapCls} relative grid items-center gap-10 pt-28 pb-24 sm:pt-32 lg:gap-14 lg:pt-36 lg:pb-28 ${
+                            faculty.hero_image ? "lg:grid-cols-2" : ""
+                        }`}
+                    >
+                        <div className="min-w-0">
                             <Reveal>
-                                <h3 className="mb-4 text-lg font-bold text-indigo-950 dark:text-white">
-                                    Misi
-                                </h3>
+                                <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-indigo-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3 py-1 text-xs font-semibold text-indigo-800 dark:text-indigo-200 sm:text-sm">
+                                    <span className="h-2 w-2 shrink-0 rounded-full bg-teal-500" />
+                                    <span className="truncate">
+                                        {faculty.university}
+                                    </span>
+                                </p>
                             </Reveal>
-                            <ol className="space-y-3">
-                                {(faculty.missions ?? []).map((m, i) => (
-                                    <Reveal as="li" key={i} delay={i * 110}>
-                                        <div
-                                            className={`${cardCls} flex gap-4 p-4 sm:p-5`}
-                                        >
-                                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-indigo-700 text-sm font-bold text-white">
-                                                {i + 1}
-                                            </span>
-                                            <ClampText
-                                                text={m}
-                                                lines={3}
-                                                className="min-w-0 flex-1"
-                                                textClassName="leading-relaxed break-words text-slate-700 dark:text-slate-200"
-                                                buttonClassName="text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white"
-                                            />
-                                        </div>
-                                    </Reveal>
-                                ))}
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </section>
 
-            {/* ============ PROGRAM STUDI ============ */}
-            {programs.data.length > 0 && (
-                <section
-                    id="prodi"
-                    className={`bg-white dark:bg-slate-900 ${sectionCls}`}
-                >
-                    <div className={wrapCls}>
-                        <SectionHeading
-                            title="Program studi"
-                            text="Pilih jalur belajar yang sesuai dengan minat dan rencana kariermu."
-                        />
+                            <Reveal delay={120}>
+                                <h1 className="mt-5 text-3xl leading-[1.15] font-extrabold tracking-tight text-indigo-950 dark:text-white sm:text-4xl lg:text-5xl">
+                                    {faculty.tagline}
+                                </h1>
+                            </Reveal>
 
-                        <div
-                            className={`mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 ${
-                                programs.data.length > 2 ? "lg:grid-cols-3" : ""
-                            }`}
-                        >
-                            {programs.data.map((p, i) => (
-                                <Reveal
-                                    key={p.id}
-                                    delay={stagger(i)}
-                                    className="h-full"
+                            <Reveal delay={240}>
+                                <RichText
+                                    content={faculty.description}
+                                    tone="light"
+                                    collapsible
+                                    collapsedHeight={150}
+                                    className="max-w-xl text-base sm:text-lg [&_div]:text-slate-600! [&_p]:text-slate-600! [&_h1]:text-indigo-950! [&_h2]:text-indigo-950! [&_h3]:text-indigo-950! [&_strong]:text-indigo-950! [&_a]:text-indigo-700! dark:[&_div]:text-slate-300! dark:[&_p]:text-slate-300! dark:[&_h1]:text-white! dark:[&_h2]:text-white! dark:[&_h3]:text-white! dark:[&_strong]:text-white! dark:[&_a]:text-indigo-300!"
+                                />
+                            </Reveal>
+
+                            <Reveal
+                                delay={360}
+                                className="mt-8 flex flex-col gap-3 sm:flex-row"
+                            >
+                                <a
+                                    href="#prodi"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
                                 >
-                                    <article
-                                        className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
-                                    >
-                                        {/* BADGE */}
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                                                {p.degree}
-                                            </span>
-
-                                            <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-                                                Akreditasi {p.accreditation}
-                                            </span>
-                                        </div>
-
-                                        {/* NAMA PRODI */}
-                                        <h3 className="mt-4 text-xl font-bold text-indigo-950 dark:text-white">
-                                            <Link
-                                                href={`/prodi/${p.slug}`}
-                                                className="transition hover:text-indigo-700 dark:hover:text-indigo-300"
-                                            >
-                                                {p.name}
-                                            </Link>
-                                        </h3>
-
-                                        {/* DESKRIPSI RTE */}
-                                        <RichText
-                                            content={p.description}
-                                            tone="light"
-                                            collapsible
-                                            collapsedHeight={110}
-                                            className="mt-2 flex-1"
-                                        />
-
-                                        {/* FOOTER CARD */}
-                                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
-                                            <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
-                                                <Users className="h-4 w-4" />
-                                                {formatNumber(
-                                                    p.student_count,
-                                                )}{" "}
-                                                mahasiswa
-                                            </span>
-
-                                            <Link
-                                                href={`/prodi/${p.slug}`}
-                                                className="group inline-flex items-center gap-1 font-semibold text-indigo-700 transition hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-white"
-                                            >
-                                                Lihat detail
-                                                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                                            </Link>
-                                        </div>
-                                    </article>
-                                </Reveal>
-                            ))}
+                                    Lihat program studi
+                                    <ArrowRight className="h-4 w-4" />
+                                </a>
+                                <a
+                                    href="#visi-misi"
+                                    className="inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-white/15 bg-white dark:bg-white/[0.04] px-6 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:border-indigo-300 dark:hover:border-indigo-400/50 hover:text-indigo-700 dark:hover:text-indigo-300"
+                                >
+                                    Kenali fakultas
+                                </a>
+                            </Reveal>
                         </div>
 
-                        {programs.last_page > 1 && (
-                            <Pagination
-                                current={programs.current_page}
-                                last={programs.last_page}
-                                from={programs.from}
-                                to={programs.to}
-                                total={programs.total}
-                                label="program studi"
-                                onChange={(page) =>
-                                    goToPage("prodi_page", "programs", page)
-                                }
-                            />
+                        {faculty.hero_image && (
+                            <Reveal
+                                delay={200}
+                                className="mx-auto w-full max-w-md sm:max-w-xl lg:max-w-none"
+                            >
+                                <img
+                                    src={storageUrl(faculty.hero_image)}
+                                    alt={faculty.name}
+                                    onError={hideBroken}
+                                    className="h-auto w-full"
+                                />
+
+                                {/* ikon kampus melayang di bawah gambar */}
+                                <div
+                                    aria-hidden
+                                    className="mt-4 flex items-end justify-center gap-5 sm:gap-8"
+                                >
+                                    {[BookOpen, GraduationCap, Microscope].map(
+                                        (Icon, i) => (
+                                            <span
+                                                key={i}
+                                                style={{
+                                                    animationDelay: `${i * 0.6}s`,
+                                                }}
+                                                className={`animate-float grid place-items-center rounded-2xl shadow-lg ${
+                                                    i === 1
+                                                        ? "h-16 w-16 bg-indigo-800 text-teal-300"
+                                                        : "h-14 w-14 bg-white text-indigo-700 ring-1 ring-teal-300 dark:bg-slate-800 dark:text-teal-300"
+                                                }`}
+                                            >
+                                                <Icon className="h-7 w-7" />
+                                            </span>
+                                        ),
+                                    )}
+                                </div>
+                            </Reveal>
                         )}
                     </div>
                 </section>
-            )}
 
-            {/* ============ KEGIATAN ============ */}
-            <ActivityGallery photos={heroPhotos} />
+                {/* ============ RINGKASAN (kartu menumpuk di hero) ============ */}
+                {stats.length > 0 && (
+                    <section
+                        aria-label="Ringkasan fakultas"
+                        className="relative z-10 -mt-14 pb-14 sm:-mt-16 sm:pb-16"
+                    >
+                        <div className={wrapCls}>
+                            <Reveal>
+                                <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 shadow-lg">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-4 border-teal-500 bg-indigo-800 px-5 py-4 text-white sm:px-6">
+                                        <h2 className="text-base font-bold sm:text-lg">
+                                            Ringkasan Fakultas
+                                        </h2>
+                                        <span className="inline-flex items-center gap-2 text-xs font-medium text-indigo-100">
+                                            <span className="h-2 w-2 rounded-full bg-teal-300" />
+                                            Update berkala
+                                        </span>
+                                    </div>
 
-            {/* ============ LAYANAN ============ */}
-            {services.data.length > 0 && (
+                                    <div className="grid grid-cols-2 divide-slate-200 dark:divide-white/10 lg:grid-cols-4 lg:divide-x [&>*]:border-b [&>*]:border-slate-200 dark:[&>*]:border-white/10 lg:[&>*]:border-b-0 [&>*:nth-child(odd)]:border-r lg:[&>*:nth-child(odd)]:border-r-0">
+                                        {stats.map((s) => (
+                                            <article
+                                                key={s.id}
+                                                className="flex flex-col justify-between gap-4 p-5 sm:p-6"
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <p className="min-w-0 text-xs leading-snug font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
+                                                        {s.label}
+                                                    </p>
+                                                    {s.image ? (
+                                                        <img
+                                                            src={s.image}
+                                                            alt=""
+                                                            onError={hideBroken}
+                                                            className="h-9 w-9 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 object-cover"
+                                                        />
+                                                    ) : (
+                                                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                                                            {(() => {
+                                                                const Icon =
+                                                                    ICONS[
+                                                                        s.icon ??
+                                                                            ""
+                                                                    ] ??
+                                                                    Building2;
+
+                                                                return (
+                                                                    <Icon className="h-[18px] w-[18px]" />
+                                                                );
+                                                            })()}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-3xl leading-none font-extrabold tracking-tight text-indigo-950 dark:text-white tabular-nums sm:text-4xl">
+                                                    <AnimatedNumber
+                                                        value={s.value}
+                                                    />
+                                                    {s.suffix}
+                                                </p>
+                                            </article>
+                                        ))}
+                                    </div>
+                                </div>
+                            </Reveal>
+                        </div>
+                    </section>
+                )}
+
+                {/* ============ VISI & MISI ============ */}
                 <section
-                    id="layanan"
+                    id="visi-misi"
                     className={`bg-slate-50 dark:bg-slate-950 ${sectionCls}`}
                 >
                     <div className={wrapCls}>
                         <SectionHeading
-                            title="Layanan fakultas"
-                            text="Urusan akademik dan fasilitas yang bisa kamu akses kapan saja."
+                            title="Visi dan misi"
+                            text="Arah yang kami tuju dan cara kami mencapainya."
                         />
 
-                        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
-                            {services.data.map((s, i) => {
-                                const Icon = ICONS[s.icon] ?? Building2;
+                        <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-5 lg:gap-8">
+                            <Reveal className="lg:col-span-2">
+                                <div className="h-full rounded-2xl border-t-4 border-teal-500 bg-indigo-800 p-6 text-white sm:p-8">
+                                    <h3 className="text-sm font-semibold text-teal-300">
+                                        Visi
+                                    </h3>
+                                    <ClampText
+                                        text={faculty.vision}
+                                        lines={5}
+                                        className="mt-3"
+                                        textClassName="text-lg leading-relaxed font-medium break-words sm:text-xl"
+                                        buttonClassName="text-teal-200 hover:text-white"
+                                    />
+                                </div>
+                            </Reveal>
 
-                                return (
+                            <div className="lg:col-span-3">
+                                <Reveal>
+                                    <h3 className="mb-4 text-lg font-bold text-indigo-950 dark:text-white">
+                                        Misi
+                                    </h3>
+                                </Reveal>
+                                <ol className="space-y-3">
+                                    {(faculty.missions ?? []).map((m, i) => (
+                                        <Reveal as="li" key={i} delay={i * 110}>
+                                            <div
+                                                className={`${cardCls} flex gap-4 p-4 sm:p-5`}
+                                            >
+                                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-500 text-sm font-bold text-indigo-950">
+                                                    {i + 1}
+                                                </span>
+                                                <ClampText
+                                                    text={m}
+                                                    lines={3}
+                                                    className="min-w-0 flex-1"
+                                                    textClassName="leading-relaxed break-words text-slate-700 dark:text-slate-200"
+                                                    buttonClassName="text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white"
+                                                />
+                                            </div>
+                                        </Reveal>
+                                    ))}
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ============ PROGRAM STUDI ============ */}
+                {programs.data.length > 0 && (
+                    <section
+                        id="prodi"
+                        className={`bg-white dark:bg-slate-900 ${sectionCls}`}
+                    >
+                        <div className={wrapCls}>
+                            <SectionHeading
+                                title="Program studi"
+                                text="Pilih jalur belajar yang sesuai dengan minat dan rencana kariermu."
+                            />
+
+                            <div
+                                className={`mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 ${
+                                    programs.data.length > 2
+                                        ? "lg:grid-cols-3"
+                                        : ""
+                                }`}
+                            >
+                                {programs.data.map((p, i) => (
                                     <Reveal
-                                        key={s.id}
+                                        key={p.id}
                                         delay={stagger(i)}
                                         className="h-full"
                                     >
                                         <article
                                             className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
                                         >
-                                            <span className="grid h-12 w-12 place-items-center rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                                                <Icon className="h-6 w-6" />
-                                            </span>
-                                            <h3 className="mt-4 text-lg font-bold text-indigo-950 dark:text-white">
-                                                {s.title}
+                                            {/* BADGE */}
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span className="rounded-md bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                                                    {p.degree}
+                                                </span>
+
+                                                <span className="rounded-md bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                                                    Akreditasi {p.accreditation}
+                                                </span>
+                                            </div>
+
+                                            {/* NAMA PRODI */}
+                                            <h3 className="mt-4 text-xl font-bold text-indigo-950 dark:text-white">
+                                                <Link
+                                                    href={`/prodi/${p.slug}`}
+                                                    className="transition hover:text-indigo-700 dark:hover:text-indigo-300"
+                                                >
+                                                    {p.name}
+                                                </Link>
                                             </h3>
+
+                                            {/* DESKRIPSI RTE */}
                                             <RichText
-                                                content={s.description}
-                                                className="mt-2 flex-1 dark:[&_div]:text-slate-300! dark:[&_p]:text-slate-300! dark:[&_li]:text-slate-300! dark:[&_strong]:text-white!"
+                                                content={p.description}
+                                                tone="light"
+                                                collapsible
+                                                collapsedHeight={110}
+                                                className="mt-2 flex-1"
                                             />
-                                            <ServiceLink url={s.url} />
+
+                                            {/* FOOTER CARD */}
+                                            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm dark:border-white/10">
+                                                <span className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+                                                    <Users className="h-4 w-4" />
+                                                    {formatNumber(
+                                                        p.student_count,
+                                                    )}{" "}
+                                                    mahasiswa
+                                                </span>
+
+                                                <Link
+                                                    href={`/prodi/${p.slug}`}
+                                                    className="group inline-flex items-center gap-1 font-semibold text-indigo-700 transition hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-white"
+                                                >
+                                                    Lihat detail
+                                                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+                                                </Link>
+                                            </div>
                                         </article>
                                     </Reveal>
-                                );
-                            })}
+                                ))}
+                            </div>
+
+                            {programs.last_page > 1 && (
+                                <Pagination
+                                    current={programs.current_page}
+                                    last={programs.last_page}
+                                    from={programs.from}
+                                    to={programs.to}
+                                    total={programs.total}
+                                    label="program studi"
+                                    onChange={(page) =>
+                                        goToPage("prodi_page", "programs", page)
+                                    }
+                                />
+                            )}
                         </div>
+                    </section>
+                )}
 
-                        <Pagination
-                            label="layanan"
-                            current={services.current_page}
-                            last={services.last_page}
-                            total={services.total}
-                            from={services.from}
-                            to={services.to}
-                            onChange={(page) =>
-                                goToPage("layanan_page", "services", page)
-                            }
-                        />
-                    </div>
-                </section>
-            )}
+                {/* ============ KEGIATAN ============ */}
+                <ActivityGallery photos={heroPhotos} />
 
-            {/* ============ INFORMASI TERBARU ============ */}
-            {news.length > 0 && (
+                {/* ============ LAYANAN ============ */}
+                {services.data.length > 0 && (
+                    <section
+                        id="layanan"
+                        className={`bg-slate-50 dark:bg-slate-950 ${sectionCls}`}
+                    >
+                        <div className={wrapCls}>
+                            <SectionHeading
+                                title="Layanan fakultas"
+                                text="Urusan akademik dan fasilitas yang bisa kamu akses kapan saja."
+                            />
+
+                            <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
+                                {services.data.map((s, i) => {
+                                    const Icon = ICONS[s.icon] ?? Building2;
+
+                                    return (
+                                        <Reveal
+                                            key={s.id}
+                                            delay={stagger(i)}
+                                            className="h-full"
+                                        >
+                                            <article
+                                                className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
+                                            >
+                                                <span className="grid h-12 w-12 place-items-center rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                                                    <Icon className="h-6 w-6" />
+                                                </span>
+                                                <h3 className="mt-4 text-lg font-bold text-indigo-950 dark:text-white">
+                                                    {s.title}
+                                                </h3>
+                                                <RichText
+                                                    content={s.description}
+                                                    className="mt-2 flex-1 dark:[&_div]:text-slate-300! dark:[&_p]:text-slate-300! dark:[&_li]:text-slate-300! dark:[&_strong]:text-white!"
+                                                />
+                                                <ServiceLink url={s.url} />
+                                            </article>
+                                        </Reveal>
+                                    );
+                                })}
+                            </div>
+
+                            <Pagination
+                                label="layanan"
+                                current={services.current_page}
+                                last={services.last_page}
+                                total={services.total}
+                                from={services.from}
+                                to={services.to}
+                                onChange={(page) =>
+                                    goToPage("layanan_page", "services", page)
+                                }
+                            />
+                        </div>
+                    </section>
+                )}
+
+                {/* ============ INFORMASI TERBARU ============ */}
+                {news.length > 0 && (
+                    <section
+                        id="berita"
+                        className={`bg-white dark:bg-slate-900 ${sectionCls}`}
+                    >
+                        <div className={wrapCls}>
+                            <SectionHeading
+                                title="Informasi terbaru"
+                                text="Kabar prestasi, kegiatan, dan kerja sama dari fakultas."
+                                action={{
+                                    href: "/berita",
+                                    label: "Semua berita",
+                                }}
+                            />
+
+                            <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
+                                {news.map((n, i) => (
+                                    <Reveal
+                                        key={n.id}
+                                        delay={stagger(i)}
+                                        className="h-full"
+                                    >
+                                        <Link
+                                            href={`/berita/${n.slug}`}
+                                            className={`${cardCls} group flex h-full flex-col overflow-hidden`}
+                                        >
+                                            <div className="relative aspect-video w-full overflow-hidden bg-indigo-50 dark:bg-indigo-500/15">
+                                                <NewsImage
+                                                    src={
+                                                        n.image
+                                                            ? storageUrl(
+                                                                  n.image,
+                                                              )
+                                                            : n.youtube_id
+                                                              ? `https://i.ytimg.com/vi/${n.youtube_id}/hqdefault.jpg`
+                                                              : null
+                                                    }
+                                                    alt={n.title}
+                                                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                                                />
+                                                {n.youtube_id && (
+                                                    <span
+                                                        title="Berita berisi video"
+                                                        className="absolute right-3 bottom-3 grid h-9 w-9 place-items-center rounded-full bg-black/70 text-white"
+                                                    >
+                                                        <Play className="h-4 w-4 fill-current" />
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-1 flex-col p-5">
+                                                <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                                    {n.category && (
+                                                        <span className="text-indigo-700 dark:text-indigo-300">
+                                                            {n.category}
+                                                        </span>
+                                                    )}
+                                                    {n.category &&
+                                                        n.published_at && (
+                                                            <span aria-hidden>
+                                                                •
+                                                            </span>
+                                                        )}
+                                                    {n.published_at && (
+                                                        <span className="inline-flex items-center gap-1">
+                                                            <Calendar className="h-3.5 w-3.5" />
+                                                            {formatDate(
+                                                                n.published_at,
+                                                            )}
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                <h3 className="mt-2 line-clamp-2 text-lg leading-snug font-bold break-words text-indigo-950 dark:text-white transition group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
+                                                    {n.title}
+                                                </h3>
+                                                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                                                    {n.excerpt}
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    </Reveal>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* ============ KATA ALUMNI ============ */}
+                {alumni.length > 0 && (
+                    <section
+                        id="alumni"
+                        className={`bg-slate-50 dark:bg-slate-950 ${sectionCls}`}
+                    >
+                        <div className={wrapCls}>
+                            <SectionHeading
+                                title="Kata alumni"
+                                text="Cerita lulusan yang sudah bekerja dan berwirausaha."
+                            />
+
+                            <div className="relative">
+                                {/* HP: geser ke samping. Tablet: 2 kolom. Desktop: 3 kolom. */}
+                                <div
+                                    key={alumniCurrent}
+                                    className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+                                >
+                                    {alumni.map((t, i) => (
+                                        <Reveal
+                                            key={t.id}
+                                            delay={stagger(i)}
+                                            className={`min-w-0 shrink-0 snap-start sm:w-auto ${
+                                                alumni.length > 1
+                                                    ? "w-[85%]"
+                                                    : "w-full"
+                                            }`}
+                                        >
+                                            <figure
+                                                className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
+                                            >
+                                                <Quote className="h-7 w-7 shrink-0 text-teal-500" />
+                                                <blockquote className="mt-4 flex-1">
+                                                    <ClampText
+                                                        text={renderQuote(
+                                                            t.quote,
+                                                        )}
+                                                        lines={4}
+                                                        textClassName="leading-relaxed break-words whitespace-pre-line text-slate-700 dark:text-slate-200"
+                                                        buttonClassName="text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white"
+                                                    />
+                                                </blockquote>
+                                                <figcaption className="mt-5 flex items-center gap-3 border-t border-slate-100 dark:border-white/10 pt-4">
+                                                    <Avatar
+                                                        src={t.photo}
+                                                        name={t.name}
+                                                        className="h-12 w-12 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-500/20 ring-4 ring-indigo-50 dark:ring-white/10"
+                                                    />
+                                                    <div className="min-w-0">
+                                                        <p className="font-bold break-words text-indigo-950 dark:text-white">
+                                                            {t.name}
+                                                        </p>
+                                                        <p className="text-sm break-words text-slate-500 dark:text-slate-400">
+                                                            {[t.job, t.company]
+                                                                .filter(Boolean)
+                                                                .join(", ")}
+                                                        </p>
+                                                        <p className="text-sm break-words text-slate-500 dark:text-slate-400">
+                                                            {t.batch}
+                                                        </p>
+                                                    </div>
+                                                </figcaption>
+                                            </figure>
+                                        </Reveal>
+                                    ))}
+                                </div>
+
+                                {/* HP: tombol di bawah kartu. Tablet/desktop: di sisi kiri dan kanan. */}
+                                {alumniLast > 1 && (
+                                    <nav
+                                        aria-label="Halaman kata alumni"
+                                        className="mt-6 flex items-center justify-center gap-4"
+                                    >
+                                        <button
+                                            type="button"
+                                            aria-label="Alumni sebelumnya"
+                                            disabled={alumniCurrent <= 1}
+                                            onClick={() =>
+                                                goToAlumni(alumniCurrent - 1)
+                                            }
+                                            className={`${arrowCls} sm:absolute sm:top-1/2 sm:-left-5 sm:-translate-y-1/2`}
+                                        >
+                                            <ChevronLeft className="h-5 w-5" />
+                                        </button>
+                                        <span
+                                            aria-live="polite"
+                                            className="text-sm text-slate-500 dark:text-slate-400 tabular-nums"
+                                        >
+                                            {formatNumber(alumniCurrent)} /{" "}
+                                            {formatNumber(alumniLast)}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            aria-label="Alumni berikutnya"
+                                            disabled={
+                                                alumniCurrent >= alumniLast
+                                            }
+                                            onClick={() =>
+                                                goToAlumni(alumniCurrent + 1)
+                                            }
+                                            className={`${arrowCls} sm:absolute sm:top-1/2 sm:-right-5 sm:-translate-y-1/2`}
+                                        >
+                                            <ChevronRight className="h-5 w-5" />
+                                        </button>
+                                    </nav>
+                                )}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* ============ LOKASI & KONTAK ============ */}
                 <section
-                    id="berita"
+                    id="lokasi"
                     className={`bg-white dark:bg-slate-900 ${sectionCls}`}
                 >
                     <div className={wrapCls}>
                         <SectionHeading
-                            title="Informasi terbaru"
-                            text="Kabar prestasi, kegiatan, dan kerja sama dari fakultas."
-                            action={{ href: "/berita", label: "Semua berita" }}
+                            title="Lokasi kampus"
+                            text="Kunjungi kami langsung atau hubungi untuk informasi lebih lanjut."
                         />
 
-                        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
-                            {news.map((n, i) => (
-                                <Reveal
-                                    key={n.id}
-                                    delay={stagger(i)}
-                                    className="h-full"
-                                >
-                                    <Link
-                                        href={`/berita/${n.slug}`}
-                                        className={`${cardCls} group flex h-full flex-col overflow-hidden`}
-                                    >
-                                        <div className="relative aspect-video w-full overflow-hidden bg-indigo-50 dark:bg-indigo-500/15">
-                                            <NewsImage
-                                                src={
-                                                    n.image
-                                                        ? storageUrl(n.image)
-                                                        : n.youtube_id
-                                                          ? `https://i.ytimg.com/vi/${n.youtube_id}/hqdefault.jpg`
-                                                          : null
-                                                }
-                                                alt={n.title}
-                                                className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                                            />
-                                            {n.youtube_id && (
-                                                <span
-                                                    title="Berita berisi video"
-                                                    className="absolute right-3 bottom-3 grid h-9 w-9 place-items-center rounded-full bg-black/70 text-white"
+                        <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-5 lg:items-stretch lg:gap-8">
+                            <Reveal className="w-full lg:col-span-2">
+                                <div className="flex h-full flex-col gap-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 shadow-sm sm:p-6 lg:p-7">
+                                    {[
+                                        {
+                                            icon: MapPin,
+                                            label: "Alamat",
+                                            tone: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+                                            body: (
+                                                <>
+                                                    <p className="mt-1 text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300 sm:text-base">
+                                                        {faculty.university}
+                                                    </p>
+                                                    <p className="text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300 sm:text-base">
+                                                        {faculty.address}
+                                                    </p>
+                                                </>
+                                            ),
+                                        },
+                                        {
+                                            icon: Mail,
+                                            label: "Email",
+                                            tone: "bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300",
+                                            body: (
+                                                <a
+                                                    href={`mailto:${faculty.email}`}
+                                                    className="mt-1 block text-sm leading-relaxed break-all text-slate-600 dark:text-slate-300 transition hover:text-indigo-700 dark:hover:text-indigo-300 sm:text-base"
                                                 >
-                                                    <Play className="h-4 w-4 fill-current" />
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <div className="flex flex-1 flex-col p-5">
-                                            <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                                                {n.category && (
-                                                    <span className="text-indigo-700 dark:text-indigo-300">
-                                                        {n.category}
-                                                    </span>
-                                                )}
-                                                {n.category &&
-                                                    n.published_at && (
-                                                        <span aria-hidden>
-                                                            •
-                                                        </span>
-                                                    )}
-                                                {n.published_at && (
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <Calendar className="h-3.5 w-3.5" />
-                                                        {formatDate(
-                                                            n.published_at,
-                                                        )}
-                                                    </span>
-                                                )}
-                                            </p>
-                                            <h3 className="mt-2 line-clamp-2 text-lg leading-snug font-bold break-words text-indigo-950 dark:text-white transition group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
-                                                {n.title}
-                                            </h3>
-                                            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                                                {n.excerpt}
-                                            </p>
-                                        </div>
-                                    </Link>
-                                </Reveal>
-                            ))}
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            {/* ============ KATA ALUMNI ============ */}
-            {alumni.length > 0 && (
-                <section
-                    id="alumni"
-                    className={`bg-slate-50 dark:bg-slate-950 ${sectionCls}`}
-                >
-                    <div className={wrapCls}>
-                        <SectionHeading
-                            title="Kata alumni"
-                            text="Cerita lulusan yang sudah bekerja dan berwirausaha."
-                        />
-
-                        <div className="relative">
-                            {/* HP: geser ke samping. Tablet: 2 kolom. Desktop: 3 kolom. */}
-                            <div
-                                key={alumniCurrent}
-                                className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
-                            >
-                                {alumni.map((t, i) => (
-                                    <Reveal
-                                        key={t.id}
-                                        delay={stagger(i)}
-                                        className={`min-w-0 shrink-0 snap-start sm:w-auto ${
-                                            alumni.length > 1
-                                                ? "w-[85%]"
-                                                : "w-full"
-                                        }`}
-                                    >
-                                        <figure
-                                            className={`${cardCls} flex h-full flex-col p-5 sm:p-6`}
-                                        >
-                                            <Quote className="h-7 w-7 shrink-0 text-teal-500" />
-                                            <blockquote className="mt-4 flex-1">
-                                                <ClampText
-                                                    text={renderQuote(t.quote)}
-                                                    lines={4}
-                                                    textClassName="leading-relaxed break-words whitespace-pre-line text-slate-700 dark:text-slate-200"
-                                                    buttonClassName="text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white"
-                                                />
-                                            </blockquote>
-                                            <figcaption className="mt-5 flex items-center gap-3 border-t border-slate-100 dark:border-white/10 pt-4">
-                                                <Avatar
-                                                    src={t.photo}
-                                                    name={t.name}
-                                                    className="h-12 w-12 shrink-0 rounded-full bg-indigo-100 dark:bg-indigo-500/20 ring-4 ring-indigo-50 dark:ring-white/10"
-                                                />
-                                                <div className="min-w-0">
-                                                    <p className="font-bold break-words text-indigo-950 dark:text-white">
-                                                        {t.name}
-                                                    </p>
-                                                    <p className="text-sm break-words text-slate-500 dark:text-slate-400">
-                                                        {[t.job, t.company]
-                                                            .filter(Boolean)
-                                                            .join(", ")}
-                                                    </p>
-                                                    <p className="text-sm break-words text-slate-500 dark:text-slate-400">
-                                                        {t.batch}
-                                                    </p>
-                                                </div>
-                                            </figcaption>
-                                        </figure>
-                                    </Reveal>
-                                ))}
-                            </div>
-
-                            {/* HP: tombol di bawah kartu. Tablet/desktop: di sisi kiri dan kanan. */}
-                            {alumniLast > 1 && (
-                                <nav
-                                    aria-label="Halaman kata alumni"
-                                    className="mt-6 flex items-center justify-center gap-4"
-                                >
-                                    <button
-                                        type="button"
-                                        aria-label="Alumni sebelumnya"
-                                        disabled={alumniCurrent <= 1}
-                                        onClick={() =>
-                                            goToAlumni(alumniCurrent - 1)
-                                        }
-                                        className={`${arrowCls} sm:absolute sm:top-1/2 sm:-left-5 sm:-translate-y-1/2`}
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-                                    <span
-                                        aria-live="polite"
-                                        className="text-sm text-slate-500 dark:text-slate-400 tabular-nums"
-                                    >
-                                        {formatNumber(alumniCurrent)} /{" "}
-                                        {formatNumber(alumniLast)}
-                                    </span>
-                                    <button
-                                        type="button"
-                                        aria-label="Alumni berikutnya"
-                                        disabled={alumniCurrent >= alumniLast}
-                                        onClick={() =>
-                                            goToAlumni(alumniCurrent + 1)
-                                        }
-                                        className={`${arrowCls} sm:absolute sm:top-1/2 sm:-right-5 sm:-translate-y-1/2`}
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-                                </nav>
-                            )}
-                        </div>
-                    </div>
-                </section>
-            )}
-
-            {/* ============ LOKASI & KONTAK ============ */}
-            <section
-                id="lokasi"
-                className={`bg-white dark:bg-slate-900 ${sectionCls}`}
-            >
-                <div className={wrapCls}>
-                    <SectionHeading
-                        title="Lokasi kampus"
-                        text="Kunjungi kami langsung atau hubungi untuk informasi lebih lanjut."
-                    />
-
-                    <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-5 lg:items-stretch lg:gap-8">
-                        <Reveal className="w-full lg:col-span-2">
-                            <div className="flex h-full flex-col gap-5 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 shadow-sm sm:p-6 lg:p-7">
-                                {[
-                                    {
-                                        icon: MapPin,
-                                        label: "Alamat",
-                                        tone: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-                                        body: (
-                                            <>
-                                                <p className="mt-1 text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300 sm:text-base">
-                                                    {faculty.university}
+                                                    {faculty.email}
+                                                </a>
+                                            ),
+                                        },
+                                        {
+                                            icon: Phone,
+                                            label: "Telepon",
+                                            tone: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300",
+                                            body: (
+                                                <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
+                                                    {faculty.phone}
                                                 </p>
-                                                <p className="text-sm leading-relaxed break-words text-slate-600 dark:text-slate-300 sm:text-base">
-                                                    {faculty.address}
-                                                </p>
-                                            </>
-                                        ),
-                                    },
-                                    {
-                                        icon: Mail,
-                                        label: "Email",
-                                        tone: "bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300",
-                                        body: (
-                                            <a
-                                                href={`mailto:${faculty.email}`}
-                                                className="mt-1 block text-sm leading-relaxed break-all text-slate-600 dark:text-slate-300 transition hover:text-indigo-700 dark:hover:text-indigo-300 sm:text-base"
+                                            ),
+                                        },
+                                    ].map(
+                                        ({ icon: Icon, label, tone, body }) => (
+                                            <div
+                                                key={label}
+                                                className="flex items-start gap-3 sm:gap-4"
                                             >
-                                                {faculty.email}
-                                            </a>
+                                                <span
+                                                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${tone}`}
+                                                >
+                                                    <Icon className="h-5 w-5" />
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <p className="font-bold text-indigo-950 dark:text-white">
+                                                        {label}
+                                                    </p>
+                                                    {body}
+                                                </div>
+                                            </div>
                                         ),
-                                    },
-                                    {
-                                        icon: Phone,
-                                        label: "Telepon",
-                                        tone: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300",
-                                        body: (
-                                            <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-base">
-                                                {faculty.phone}
-                                            </p>
-                                        ),
-                                    },
-                                ].map(({ icon: Icon, label, tone, body }) => (
-                                    <div
-                                        key={label}
-                                        className="flex items-start gap-3 sm:gap-4"
+                                    )}
+
+                                    <a
+                                        href={MAP_LINK}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-semibold text-indigo-950 transition hover:bg-teal-400 sm:w-fit"
                                     >
-                                        <span
-                                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${tone}`}
-                                        >
-                                            <Icon className="h-5 w-5" />
-                                        </span>
-                                        <div className="min-w-0">
-                                            <p className="font-bold text-indigo-950 dark:text-white">
-                                                {label}
-                                            </p>
-                                            {body}
-                                        </div>
-                                    </div>
-                                ))}
-
-                                <a
-                                    href={MAP_LINK}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 sm:w-fit"
-                                >
-                                    Buka di Google Maps
-                                    <ArrowRight className="h-4 w-4" />
-                                </a>
-                            </div>
-                        </Reveal>
-
-                        <Reveal delay={150} className="w-full lg:col-span-3">
-                            <div className="w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/10 shadow-sm">
-                                <div className="relative aspect-[4/3] w-full sm:aspect-video lg:aspect-[16/9]">
-                                    <iframe
-                                        title="Peta lokasi Universitas Al-Khairiyah"
-                                        src={MAP_EMBED}
-                                        className="absolute inset-0 h-full w-full border-0"
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
-                                        allowFullScreen
-                                    />
+                                        Buka di Google Maps
+                                        <ArrowRight className="h-4 w-4" />
+                                    </a>
                                 </div>
-                            </div>
-                        </Reveal>
+                            </Reveal>
+
+                            <Reveal
+                                delay={150}
+                                className="w-full lg:col-span-3"
+                            >
+                                <div className="w-full overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/10 shadow-sm">
+                                    <div className="relative aspect-[4/3] w-full sm:aspect-video lg:aspect-[16/9]">
+                                        <iframe
+                                            title="Peta lokasi Universitas Al-Khairiyah"
+                                            src={MAP_EMBED}
+                                            className="absolute inset-0 h-full w-full border-0"
+                                            loading="lazy"
+                                            referrerPolicy="no-referrer-when-downgrade"
+                                            allowFullScreen
+                                        />
+                                    </div>
+                                </div>
+                            </Reveal>
+                        </div>
                     </div>
-                </div>
-            </section>
-        </PublicLayout>
+                </section>
+            </PublicLayout>
+        </div>
     );
 }

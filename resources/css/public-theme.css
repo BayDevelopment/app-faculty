@@ -1,0 +1,127 @@
+/*
+ * Tema hijau tua, emas, putih (Tailwind v4).
+ * Berlaku di SELURUH aplikasi: publik, auth, dan admin.
+ */
+:root,
+.theme-public {
+    /* HIJAU TUA (menggantikan indigo) */
+    --color-indigo-50: #f0f7f3;
+    --color-indigo-100: #dcede3;
+    --color-indigo-200: #b9dbc8;
+    --color-indigo-300: #8cc3a5;
+    --color-indigo-400: #57a37e;
+    --color-indigo-500: #2f855f;
+    --color-indigo-600: #1b6b4a;
+    --color-indigo-700: #0f5132;
+    --color-indigo-800: #0b3f27;
+    --color-indigo-900: #08311f;
+    --color-indigo-950: #052316;
+
+    /* EMAS (menggantikan teal) */
+    --color-teal-50: #fbf7e9;
+    --color-teal-100: #f6ecc7;
+    --color-teal-200: #eedb93;
+    --color-teal-300: #e5c75f;
+    --color-teal-400: #d9b23c;
+    --color-teal-500: #c9a227;
+    --color-teal-600: #94700f;
+    --color-teal-700: #7d5d0d;
+    --color-teal-800: #624a10;
+
+    /* EMAS (menggantikan amber) */
+    --color-amber-50: #fbf7e9;
+    --color-amber-100: #f6ecc7;
+    --color-amber-200: #eedb93;
+    --color-amber-300: #e5c75f;
+    --color-amber-400: #d9b23c;
+    --color-amber-500: #c9a227;
+    --color-amber-700: #7d5d0d;
+    --color-amber-800: #624a10;
+
+    /* Netral bernuansa hijau */
+    --color-slate-50: #f7f9f7;
+    --color-slate-100: #eff3f0;
+    --color-slate-200: #e0e7e2;
+    --color-slate-300: #c9d3cc;
+    --color-slate-400: #94a399;
+    --color-slate-500: #64736a;
+    --color-slate-600: #475750;
+    --color-slate-700: #34433b;
+    --color-slate-800: #1c2b23;
+    --color-slate-900: #0f1e17;
+    --color-slate-950: #08130e;
+}
+
+/* Ikon melayang di hero */
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-float {
+    animation: float 3.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-float {
+        animation: none;
+    }
+}
+
+/* Dekorasi latar, khusus halaman publik */
+.theme-public {
+    --color-sky-50: #f3f8f4;
+    --color-sky-300: #8cc3a5;
+    --color-emerald-200: #eedb93;
+    --color-orange-200: #f6ecc7;
+}
+
+/*
+ * Warna komponen shadcn (tombol, fokus, sidebar admin).
+ * Memakai "html:root" supaya menang atas ":root" di app.css.
+ */
+html:root {
+    --primary: #0f5132;
+    --primary-foreground: #ffffff;
+    --accent: #f0f7f3;
+    --accent-foreground: #08311f;
+    --ring: #c9a227;
+
+    /* Sidebar admin: terang, teks hijau tua */
+    --sidebar: #fffdf5;
+    --sidebar-foreground: #08311f;
+    --sidebar-primary: #0f5132;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f6ecc7;
+    --sidebar-accent-foreground: #08311f;
+    --sidebar-border: #eedb93;
+    --sidebar-ring: #c9a227;
+}
+
+/* Gradasi putih ke kekuningan (mode terang) */
+/* dipasang di panel sidebar yang "fixed", jadi tidak ikut ter-scroll */
+html:not(.dark) [data-slot="sidebar"][data-variant="inset"] > div:last-child,
+html:not(.dark) [data-sidebar="sidebar"][data-mobile="true"] {
+    background-image: linear-gradient(to bottom, #ffffff, #fefaea, #fcf3cf);
+}
+
+/* Biarkan gradasi di belakangnya terlihat (desktop) */
+html:not(.dark)
+    [data-slot="sidebar"][data-variant="inset"]
+    [data-sidebar="sidebar"] {
+    background-color: transparent;
+}
+
+html.dark {
+    --primary: #2f855f;
+    --primary-foreground: #ffffff;
+    --accent: #14301f;
+    --accent-foreground: #f6ecc7;
+    --ring: #c9a227;
+    --sidebar: #08130e;
+}

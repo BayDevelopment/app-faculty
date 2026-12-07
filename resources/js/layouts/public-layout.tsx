@@ -1,5 +1,16 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Mail, MapPin, Menu, Moon, Phone, Sun, X } from "lucide-react";
+import {
+    ChevronDown,
+    LayoutDashboard,
+    LogIn,
+    Mail,
+    MapPin,
+    Menu,
+    Moon,
+    Phone,
+    Sun,
+    X,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 export type FacultyInfo = {
@@ -18,9 +29,39 @@ export const NAV = [
     { label: "Program studi", href: "/#prodi" },
     { label: "Layanan", href: "/#layanan" },
     { label: "Berita", href: "/#berita" },
+    { label: "Kegiatan", href: "/#kegiatan" },
     { label: "Alumni", href: "/#alumni" },
     { label: "Lokasi", href: "/#lokasi" },
 ];
+
+// Menu desktop: dikelompokkan jadi dropdown.
+const MENU = [
+    {
+        label: "Profil",
+        items: [
+            { label: "Beranda", href: "/#beranda" },
+            { label: "Visi dan misi", href: "/#visi-misi" },
+        ],
+    },
+    {
+        label: "Akademik",
+        items: [
+            { label: "Program studi", href: "/#prodi" },
+            { label: "Layanan", href: "/#layanan" },
+        ],
+    },
+    {
+        label: "Informasi",
+        items: [
+            { label: "Berita", href: "/#berita" },
+            { label: "Kegiatan mahasiswa", href: "/#kegiatan" },
+            { label: "Alumni", href: "/#alumni" },
+        ],
+    },
+];
+
+const navItemCls =
+    "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white";
 
 /* ------------------------------------------------------------------ */
 /*  MODE GELAP                                                          */
@@ -103,7 +144,57 @@ function ThemeToggle({
     );
 }
 
-/** Tombol Masuk (outline) dan Daftar (solid), atau Dashboard bila sudah login. */
+/** Satu menu dropdown: terbuka saat di-hover, diklik, atau lewat keyboard. */
+function Dropdown({ label, items }: (typeof MENU)[number]) {
+    const [open, setOpen] = useState(false);
+
+    return (
+        <div
+            className="relative"
+            onMouseEnter={() => setOpen(true)}
+            onMouseLeave={() => setOpen(false)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+            }}
+            onKeyDown={(e) => {
+                if (e.key === "Escape") setOpen(false);
+            }}
+        >
+            <button
+                type="button"
+                aria-expanded={open}
+                // detail 0 = ditekan lewat keyboard, jadi bisa buka dan tutup
+                onClick={(e) => setOpen((v) => (e.detail === 0 ? !v : true))}
+                className={navItemCls}
+            >
+                {label}
+                <ChevronDown
+                    className={`h-4 w-4 transition ${open ? "rotate-180" : ""}`}
+                />
+            </button>
+
+            {open && (
+                // pt-3 menjembatani celah supaya menu tidak tertutup saat kursor turun
+                <div className="absolute top-full left-0 pt-3">
+                    <div className="w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-slate-900">
+                        {items.map((item) => (
+                            <a
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setOpen(false)}
+                                className="block rounded-xl border-l-4 border-transparent px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-teal-500 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+                            >
+                                {item.label}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** Tombol Masuk, atau Dashboard bila sudah login. */
 function AuthActions({
     loggedIn,
     onNavigate,
@@ -113,28 +204,18 @@ function AuthActions({
     onNavigate?: () => void;
     className?: string;
 }) {
-    const ghost =
-        "inline-flex h-10 items-center justify-center rounded-xl border border-indigo-200 bg-white px-5 text-sm font-semibold text-indigo-700 transition hover:border-indigo-700 hover:bg-indigo-50 focus-visible:ring-4 focus-visible:ring-indigo-500/20 focus-visible:outline-none dark:border-white/15 dark:bg-transparent dark:text-slate-100 dark:hover:bg-white/10";
-    const primary =
-        "inline-flex h-10 items-center justify-center rounded-xl bg-indigo-700 px-5 text-sm font-semibold text-white transition hover:bg-indigo-800 focus-visible:ring-4 focus-visible:ring-indigo-500/30 focus-visible:outline-none dark:bg-indigo-500 dark:hover:bg-indigo-400";
+    const Icon = loggedIn ? LayoutDashboard : LogIn;
 
     return (
         <div className={className}>
-            {loggedIn ? (
-                <Link
-                    href="/dashboard"
-                    onClick={onNavigate}
-                    className={primary}
-                >
-                    Dashboard
-                </Link>
-            ) : (
-                <>
-                    <Link href="/login" onClick={onNavigate} className={ghost}>
-                        Masuk
-                    </Link>
-                </>
-            )}
+            <Link
+                href={loggedIn ? "/dashboard" : "/login"}
+                onClick={onNavigate}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-indigo-800 px-6 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-900 focus-visible:ring-4 focus-visible:ring-indigo-500/30 focus-visible:outline-none dark:bg-indigo-600 dark:hover:bg-indigo-500"
+            >
+                <Icon className="h-[18px] w-[18px] text-teal-300" />
+                {loggedIn ? "Dashboard" : "Masuk"}
+            </Link>
         </div>
     );
 }
@@ -215,95 +296,95 @@ export default function PublicLayout({ children, faculty }: Props) {
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
+        <div className="theme-public min-h-screen bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200">
             {/* ============ NAVBAR ============ */}
-            <header
-                className={`fixed inset-x-0 top-0 z-50 border-b border-slate-200/60 shadow-sm backdrop-blur-lg dark:border-white/10 ${
-                    menuOpen
-                        ? "bg-white/95 dark:bg-slate-950/95"
-                        : "bg-white/60 dark:bg-slate-950/60"
-                }`}
-            >
-                {/* garis aksen tipis di tepi atas */}
-                <div className="h-1 bg-gradient-to-r from-indigo-700 via-indigo-500 to-teal-500" />
-
-                <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                    <Logo info={info} onClick={() => setMenuOpen(false)} />
-
-                    {/* DESKTOP NAV */}
-                    <nav
-                        className="hidden items-center gap-0.5 xl:flex"
-                        aria-label="Navigasi utama"
-                    >
-                        {NAV.map((item) => (
-                            <a
-                                key={item.href}
-                                href={item.href}
-                                className="relative px-3 py-2 text-sm font-medium text-slate-600 transition after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-teal-500 after:transition-transform hover:text-indigo-700 hover:after:scale-x-100 dark:text-slate-300 dark:hover:text-white"
-                            >
-                                {item.label}
-                            </a>
-                        ))}
-                    </nav>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                        <ThemeToggle dark={dark} onToggle={toggleTheme} />
-
-                        <AuthActions
-                            loggedIn={loggedIn}
-                            className="hidden items-center gap-2 xl:flex"
-                        />
-
-                        <button
-                            type="button"
-                            onClick={() => setMenuOpen((v) => !v)}
-                            className="grid h-10 w-10 place-items-center rounded-xl text-indigo-900 transition hover:bg-indigo-50 xl:hidden dark:text-slate-100 dark:hover:bg-white/10"
-                            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-                            aria-expanded={menuOpen}
-                            aria-controls="mobile-menu"
-                        >
-                            {menuOpen ? (
-                                <X className="h-5 w-5" />
-                            ) : (
-                                <Menu className="h-5 w-5" />
-                            )}
-                        </button>
-                    </div>
-                </div>
-
-                {/* MOBILE / TABLET MENU */}
+            {/* kartu melayang: menempel di atas, sudut bawah membulat */}
+            <header className="fixed inset-x-0 top-0 z-50 px-3 sm:px-6 lg:px-10">
                 <div
-                    id="mobile-menu"
-                    aria-hidden={!menuOpen}
-                    className={`overflow-y-auto border-t border-slate-200 transition-all duration-300 ease-out xl:hidden dark:border-white/10 ${
+                    className={`mx-auto max-w-[110rem] rounded-b-3xl shadow-lg ring-1 ring-slate-200/70 backdrop-blur-lg dark:ring-white/10 ${
                         menuOpen
-                            ? "visible max-h-[calc(100dvh-4.25rem)] opacity-100"
-                            : "invisible max-h-0 opacity-0"
+                            ? "bg-white dark:bg-slate-950"
+                            : "bg-white/95 dark:bg-slate-950/90"
                     }`}
                 >
-                    <nav
-                        className="mx-auto max-w-7xl px-4 py-4 sm:px-6"
-                        aria-label="Navigasi seluler"
-                    >
-                        <div className="grid gap-1">
-                            {NAV.map((item) => (
-                                <a
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={() => setMenuOpen(false)}
-                                    className="rounded-xl border-l-4 border-transparent px-4 py-3 text-[15px] font-semibold text-slate-700 transition hover:border-teal-500 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
-                                >
-                                    {item.label}
-                                </a>
-                            ))}
-                        </div>
+                    <div className="flex h-[4.5rem] items-center justify-between gap-4 px-4 sm:px-6 lg:h-20 lg:px-8">
+                        <Logo info={info} onClick={() => setMenuOpen(false)} />
 
-                        <AuthActions
-                            loggedIn={loggedIn}
-                            onNavigate={() => setMenuOpen(false)}
-                            className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 dark:border-white/10 [&>*]:h-12 [&>*:only-child]:col-span-2"
-                        />
-                    </nav>
+                        {/* DESKTOP NAV */}
+                        <nav
+                            className="hidden shrink-0 items-center gap-1 xl:flex"
+                            aria-label="Navigasi utama"
+                        >
+                            {MENU.map((group) => (
+                                <Dropdown key={group.label} {...group} />
+                            ))}
+                            <a href="/#lokasi" className={navItemCls}>
+                                <MapPin className="h-4 w-4" />
+                                Lokasi
+                            </a>
+                        </nav>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                            <ThemeToggle dark={dark} onToggle={toggleTheme} />
+
+                            <AuthActions
+                                loggedIn={loggedIn}
+                                className="hidden items-center gap-2 xl:flex"
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() => setMenuOpen((v) => !v)}
+                                className="grid h-10 w-10 place-items-center rounded-xl text-indigo-900 transition hover:bg-indigo-50 xl:hidden dark:text-slate-100 dark:hover:bg-white/10"
+                                aria-label={
+                                    menuOpen ? "Tutup menu" : "Buka menu"
+                                }
+                                aria-expanded={menuOpen}
+                                aria-controls="mobile-menu"
+                            >
+                                {menuOpen ? (
+                                    <X className="h-5 w-5" />
+                                ) : (
+                                    <Menu className="h-5 w-5" />
+                                )}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* MOBILE / TABLET MENU */}
+                    <div
+                        id="mobile-menu"
+                        aria-hidden={!menuOpen}
+                        className={`overflow-y-auto border-t border-slate-200 transition-all duration-300 ease-out xl:hidden dark:border-white/10 ${
+                            menuOpen
+                                ? "visible max-h-[calc(100dvh-5rem)] opacity-100"
+                                : "invisible max-h-0 opacity-0"
+                        }`}
+                    >
+                        <nav
+                            className="mx-auto max-w-7xl px-4 py-4 sm:px-6"
+                            aria-label="Navigasi seluler"
+                        >
+                            <div className="grid gap-1">
+                                {NAV.map((item) => (
+                                    <a
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={() => setMenuOpen(false)}
+                                        className="rounded-xl border-l-4 border-transparent px-4 py-3 text-[15px] font-semibold text-slate-700 transition hover:border-teal-500 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-200 dark:hover:bg-white/10 dark:hover:text-white"
+                                    >
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </div>
+
+                            <AuthActions
+                                loggedIn={loggedIn}
+                                onNavigate={() => setMenuOpen(false)}
+                                className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-4 dark:border-white/10 [&>*]:h-12 [&>*:only-child]:col-span-2"
+                            />
+                        </nav>
+                    </div>
                 </div>
             </header>
 

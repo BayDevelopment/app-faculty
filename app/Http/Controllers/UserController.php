@@ -78,6 +78,13 @@ class UserController extends Controller
             return back()->with('error', 'Kamu tidak bisa menghapus akunmu sendiri.');
         }
 
+        if ($user->approvalRequests()->exists()) {
+            return back()->with(
+                'error',
+                "Akun {$user->name} tidak bisa dihapus karena sudah memiliki data yang dibuat. Silakan nonaktifkan saja."
+            );
+        }
+
         $user->delete();
 
         return back()->with('success', 'Pengguna berhasil dihapus.');
