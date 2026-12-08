@@ -178,18 +178,18 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                     <Reveal>
                         <nav
                             aria-label="Breadcrumb"
-                            className="flex items-center gap-2 text-sm text-slate-500"
+                            className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-300"
                         >
                             <Link
                                 href="/#beranda"
-                                className="transition hover:text-indigo-700"
+                                className="transition hover:text-indigo-700 dark:hover:text-teal-300"
                             >
                                 Beranda
                             </Link>
 
                             <span>/</span>
 
-                            <span className="font-medium text-indigo-900">
+                            <span className="font-medium text-indigo-900 dark:text-white">
                                 Berita
                             </span>
                         </nav>
@@ -198,16 +198,16 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                     {/* Heading */}
                     <Reveal delay={100}>
                         <div className="mt-8 max-w-4xl">
-                            <span className="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-3 py-1.5 text-sm font-semibold text-indigo-700">
+                            <span className="inline-flex items-center gap-2 rounded-lg bg-indigo-100 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:bg-white/10 dark:text-teal-300">
                                 <Newspaper className="h-4 w-4" />
                                 Informasi Fakultas
                             </span>
 
-                            <h1 className="mt-5 text-4xl leading-tight font-extrabold tracking-tight text-indigo-950 sm:text-5xl lg:text-6xl">
+                            <h1 className="mt-5 text-4xl leading-tight font-extrabold tracking-tight text-indigo-950 sm:text-5xl lg:text-6xl dark:text-white">
                                 Berita & Informasi
                             </h1>
 
-                            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
                                 Temukan berbagai informasi terbaru seputar
                                 kegiatan, prestasi, kerja sama, akademik, dan
                                 perkembangan Fakultas Teknik dan Sains.
@@ -224,7 +224,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
             <section className="relative z-10 -mt-4 pb-12">
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <Reveal delay={180}>
-                        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-indigo-900/5 sm:p-6">
+                        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-indigo-900/5 sm:p-6 dark:border-white/10 dark:bg-slate-900">
                             <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
                                 {/* Search */}
                                 <form
@@ -240,7 +240,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                             setSearch(event.target.value)
                                         }
                                         placeholder="Cari berita..."
-                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100"
+                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3.5 pr-4 pl-12 text-sm text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:ring-4 focus:ring-indigo-100 dark:border-white/10 dark:bg-white/5 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-teal-400 dark:focus:bg-slate-900 dark:focus:ring-teal-400/20"
                                     />
                                 </form>
 
@@ -268,16 +268,16 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                     <Reveal>
                         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
                             <div>
-                                <p className="text-sm font-semibold text-indigo-600">
+                                <p className="text-sm font-semibold text-indigo-600 dark:text-teal-300">
                                     Koleksi berita
                                 </p>
 
-                                <h2 className="mt-1 text-2xl font-bold tracking-tight text-indigo-950 sm:text-3xl">
+                                <h2 className="mt-1 text-2xl font-bold tracking-tight text-indigo-950 sm:text-3xl dark:text-white">
                                     Semua Berita
                                 </h2>
                             </div>
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-slate-500 dark:text-slate-300">
                                 {news.total > 0
                                     ? `Menampilkan ${news.from}–${news.to} dari ${news.total} berita`
                                     : "Tidak ada berita"}
@@ -303,10 +303,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                         >
                                             <Link
                                                 href={`/berita/${item.slug}`}
-                                                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/10"
+                                                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-xl hover:shadow-indigo-900/10 dark:border-white/10 dark:bg-slate-900 dark:hover:border-teal-400/50"
                                             >
                                                 {/* Image */}
-                                                <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100">
+                                                <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-100 to-teal-100 dark:from-indigo-900 dark:via-slate-800 dark:to-slate-900">
                                                     {cover ? (
                                                         <img
                                                             src={cover}
@@ -316,7 +316,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                         />
                                                     ) : (
                                                         <div className="flex h-full w-full items-center justify-center">
-                                                            <Newspaper className="h-16 w-16 text-indigo-300" />
+                                                            <Newspaper className="h-16 w-16 text-indigo-300 dark:text-teal-300" />
                                                         </div>
                                                     )}
 
@@ -339,8 +339,8 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
 
                                                 {/* Content */}
                                                 <div className="flex flex-1 flex-col p-6">
-                                                    <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                        <Calendar className="h-4 w-4 text-indigo-500" />
+                                                    <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+                                                        <Calendar className="h-4 w-4 text-indigo-500 dark:text-teal-300" />
 
                                                         <span>
                                                             {formatDate(
@@ -349,20 +349,20 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                         </span>
                                                     </div>
 
-                                                    <h3 className="mt-4 line-clamp-3 text-xl leading-snug font-bold text-indigo-950 transition group-hover:text-indigo-700">
+                                                    <h3 className="mt-4 line-clamp-3 text-xl leading-snug font-bold text-indigo-950 transition group-hover:text-indigo-700 dark:text-white dark:group-hover:text-teal-300">
                                                         {item.title}
                                                     </h3>
 
-                                                    <p className="mt-3 line-clamp-3 flex-1 leading-relaxed text-slate-600">
+                                                    <p className="mt-3 line-clamp-3 flex-1 leading-relaxed text-slate-600 dark:text-slate-300">
                                                         {item.excerpt}
                                                     </p>
 
-                                                    <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-                                                        <span className="text-sm font-semibold text-indigo-700">
+                                                    <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5 dark:border-white/10">
+                                                        <span className="text-sm font-semibold text-indigo-700 dark:text-teal-300">
                                                             Baca selengkapnya
                                                         </span>
 
-                                                        <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-indigo-700 transition group-hover:bg-indigo-700 group-hover:text-white">
+                                                        <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-50 text-indigo-700 transition group-hover:bg-indigo-700 group-hover:text-white dark:bg-white/10 dark:text-teal-300 dark:group-hover:bg-teal-400 dark:group-hover:text-indigo-950">
                                                             <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                                                         </span>
                                                     </div>
@@ -392,10 +392,10 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                                     preserveScroll
                                                     className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 text-sm font-semibold transition ${
                                                         !link.url
-                                                            ? "pointer-events-none border-slate-100 bg-slate-50 text-slate-300"
+                                                            ? "pointer-events-none border-slate-100 bg-slate-50 text-slate-300 dark:border-white/5 dark:bg-white/5 dark:text-slate-600"
                                                             : link.active
-                                                              ? "border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20"
-                                                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                                              ? "border-indigo-700 bg-indigo-700 text-white shadow-md shadow-indigo-700/20 dark:border-teal-400 dark:bg-teal-400 dark:text-indigo-950 dark:shadow-none"
+                                                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 dark:border-white/10 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-teal-400 dark:hover:bg-white/10 dark:hover:text-teal-300"
                                                     }`}
                                                 >
                                                     {isPrevious ? (
@@ -428,13 +428,13 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
 
                             {/* Info pagination */}
                             {news.last_page > 1 && (
-                                <div className="mt-5 text-center text-sm text-slate-500">
+                                <div className="mt-5 text-center text-sm text-slate-500 dark:text-slate-300">
                                     Halaman{" "}
-                                    <span className="font-semibold text-indigo-700">
+                                    <span className="font-semibold text-indigo-700 dark:text-teal-300">
                                         {news.current_page}
                                     </span>{" "}
                                     dari{" "}
-                                    <span className="font-semibold text-indigo-700">
+                                    <span className="font-semibold text-indigo-700 dark:text-teal-300">
                                         {news.last_page}
                                     </span>
                                 </div>
@@ -446,16 +446,16 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                         /* ================================================== */
 
                         <Reveal>
-                            <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                                <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-indigo-50 text-indigo-600">
+                            <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-white/20 dark:bg-slate-900">
+                                <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-white/10 dark:text-teal-300">
                                     <Search className="h-7 w-7" />
                                 </div>
 
-                                <h3 className="mt-5 text-xl font-bold text-indigo-950">
+                                <h3 className="mt-5 text-xl font-bold text-indigo-950 dark:text-white">
                                     Berita tidak ditemukan
                                 </h3>
 
-                                <p className="mx-auto mt-2 max-w-md leading-relaxed text-slate-500">
+                                <p className="mx-auto mt-2 max-w-md leading-relaxed text-slate-500 dark:text-slate-300">
                                     Tidak ada berita yang sesuai dengan kata
                                     kunci atau kategori yang dipilih.
                                 </p>
@@ -463,7 +463,7 @@ export default function BeritaAll({ news, categories = [], filters }: Props) {
                                 <button
                                     type="button"
                                     onClick={handleReset}
-                                    className="mt-6 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                                    className="mt-6 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 dark:bg-teal-400 dark:text-indigo-950 dark:hover:bg-teal-300"
                                 >
                                     Reset pencarian
                                 </button>
